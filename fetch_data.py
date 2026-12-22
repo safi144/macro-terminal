@@ -7,7 +7,7 @@ import pandas as pd
 
 FRED_API_KEY = os.environ.get("FRED_API_KEY", "")
 
-def get_fred_series(series_id, limit=260):
+def get_fred_series(series_id, limit=180):
     if not FRED_API_KEY:
         return None, None, []
     url = f"https://api.stlouisfed.org/fred/series/observations?series_id={series_id}&api_key={FRED_API_KEY}&file_type=json&sort_order=desc&limit={limit}"
@@ -17,7 +17,6 @@ def get_fred_series(series_id, limit=260):
         if not obs:
             return None, None, []
         latest = float(obs[0]["value"])
-        # 约一周前（5个交易日）
         prev = float(obs[min(5, len(obs)-1)]["value"])
         history = [{"date": o["date"], "value": float(o["value"])} for o in reversed(obs)]
         return latest, round(latest - prev, 3), history
@@ -46,13 +45,22 @@ def get_yf_data(ticker, period="1y"):
         print(f"YF error {ticker}: {e}")
         return None, None, {}, []
 
+def align_diff(hist_a, hist_b, mode="sub"):
+    map_b = {p["date"]: p["value"] for p in hist_b}
+    res = []
+    for p in hist_a:
+        d = p["date"]
+        if d in map_b and map_b[d] != 0:
+            val = (p["value"] - map_b[d]) if mode == "sub" else (p["value"] / map_b[d])
+            res.append({"date": d, "value": round(val, 2)})
+    return res
+
 def get_next_opex():
     today = datetime.date.today()
     for m_offset in [0, 1]:
         year = today.year + (today.month - 1 + m_offset) // 12
         month = (today.month - 1 + m_offset) % 12 + 1
         first_day = datetime.date(year, month, 1)
-        # 每月第三个周五
         days_to_fri = (4 - first_day.weekday()) % 7
         third_fri = first_day + datetime.timedelta(days=days_to_fri + 14)
         if third_fri >= today:
@@ -60,33 +68,34 @@ def get_next_opex():
     return "", 0
 
 def main():
-    # 1. 拉取 FRED 数据
+    # 1. 拉取 FRED 数据（全部保留历史序列）
     hy_oas, hy_chg, hy_hist = get_fred_series("BAMLH0A0HYM2")
-    us10y, us10y_chg, _ = get_fred_series("DGS10", 30)
+    us10y, us10y_chg, us10y_hist = get_fred_series("DGS10")
     tips10y, tips_chg, tips_hist = get_fred_series("DFII10")
     be10y, be_chg, be_hist = get_fred_series("T10YIE")
-    s2s10, s2s10_chg, _ = get_fred_series("T10Y2Y", 30)
-    us30y, _, _ = get_fred_series("DGS30", 15)
-    us5y, _, _ = get_fred_series("DGS5", 15)
+    s2s10, s2s10_chg, s2s10_hist = get_fred_series("T10Y2Y")
+    us30y, _, us30y_hist = get_fred_series("DGS30")
+    us5y, _, us5y_hist = get_fred_series("DGS5")
     s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
 
-    # 2. 拉取 Yahoo Finance 行情
-    ndx, ndx_chg, ndx_ma, _ = get_yf_data("^NDX")
+    # 2. 拉取 Yahoo Finance 行情（全部保留历史序列）
+    ndx, ndx_chg, ndx_ma, ndx_hist = get_yf_data("^NDX")
     spx, spx_chg, spx_ma, spx_hist = get_yf_data("^GSPC")
-    dxy, dxy_chg, _, _ = get_yf_data("DX-Y.NYB")
-    gold, gold_chg, _, _ = get_yf_data("GC=F")
-    brent, brent_chg, _, _ = get_yf_data("BZ=F")
-    btc, btc_chg, _, _ = get_yf_data("BTC-USD")
-    vix, vix_chg, _, _ = get_yf_data("^VIX")
-    vix3m, _, _, _ = get_yf_data("^VIX3M")
+    dxy, dxy_chg, _, dxy_hist = get_yf_data("DX-Y.NYB")
+    gold, gold_chg, _, gold_hist = get_yf_data("GC=F")
+    brent, brent_chg, _, brent_hist = get_yf_data("BZ=F")
+    btc, btc_chg, _, btc_hist = get_yf_data("BTC-USD")
+    vix, vix_chg, _, vix_hist = get_yf_data("^VIX")
+    vix3m, _, _, vix3m_hist = get_yf_data("^VIX3M")
 
     vix_ratio = round(vix / vix3m, 2) if (vix and vix3m) else None
+    vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
     gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
     in_neg_gamma = (spx < gamma_flip_proxy) if (spx and gamma_flip_proxy) else False
     opex_date, opex_days = get_next_opex()
 
-    # 3. 计算 0-10 分宏观流动性与微观风险温度计（越高越危险/紧缩）
+    # 3. 计算 0-10 分宏观风险温度计
     score = 5.0
     if hy_oas:
         score += 1.5 if hy_oas > 4.0 else (0.8 if hy_oas > 3.5 else -0.8)
@@ -100,7 +109,7 @@ def main():
         score += 0.7
     thermometer = round(max(0.0, min(10.0, score)), 1)
 
-    # 4. 资产龙虎榜 (Scores on the Doors)
+    # 4. 资产龙虎榜
     assets_perf = [
         {"name": "纳斯达克 100", "val": ndx, "chg": ndx_chg, "unit": ""},
         {"name": "标普 500", "val": spx, "chg": spx_chg, "unit": ""},
@@ -139,13 +148,20 @@ def main():
             "hy_oas": hy_hist[-120:],
             "tips10y": tips_hist[-120:],
             "be10y": be_hist[-120:],
-            "spx": spx_hist[-120:]
+            "s2s10": s2s10_hist[-120:],
+            "spx": spx_hist[-120:],
+            "vix_ratio": vix_ratio_hist[-120:],
+            "ndx": ndx_hist[-120:],
+            "dxy": dxy_hist[-120:],
+            "gold": gold_hist[-120:],
+            "brent": brent_hist[-120:],
+            "btc": btc_hist[-120:]
         }
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json")
+    print("Successfully updated data.json with all 11 charts")
 
 if __name__ == "__main__":
     main()
