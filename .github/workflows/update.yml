@@ -24,16 +24,18 @@ jobs:
       - name: Install dependencies
         run: pip install requests yfinance pandas
 
-      - name: Run macro & radar scripts
+      - name: Run macro, radar & AI report scripts
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python fetch_data.py
           python fetch_radar.py
+          python generate_reports.py
 
       - name: Commit and push updated data
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Macro Terminal Bot"
-          git add data.json radar.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro & radar data" && git push)
+          git add data.json radar.json reports.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro, radar & AI reports" && git push)
