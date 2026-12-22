@@ -1,0 +1,151 @@
+import os
+import json
+import datetime
+import requests
+import yfinance as yf
+import pandas as pd
+
+FRED_API_KEY = os.environ.get("FRED_API_KEY", "")
+
+def get_fred_series(series_id, limit=260):
+    if not FRED_API_KEY:
+        return None, None, []
+    url = f"https://api.stlouisfed.org/fred/series/observations?series_id={series_id}&api_key={FRED_API_KEY}&file_type=json&sort_order=desc&limit={limit}"
+    try:
+        r = requests.get(url, timeout=15).json()
+        obs = [o for o in r.get("observations", []) if o["value"] != "."]
+        if not obs:
+            return None, None, []
+        latest = float(obs[0]["value"])
+        # 约一周前（5个交易日）
+        prev = float(obs[min(5, len(obs)-1)]["value"])
+        history = [{"date": o["date"], "value": float(o["value"])} for o in reversed(obs)]
+        return latest, round(latest - prev, 3), history
+    except Exception as e:
+        print(f"FRED error {series_id}: {e}")
+        return None, None, []
+
+def get_yf_data(ticker, period="1y"):
+    try:
+        df = yf.download(ticker, period=period, progress=False, auto_adjust=True)
+        if df.empty:
+            return None, None, None, []
+        close = df["Close"]
+        if isinstance(close, pd.DataFrame):
+            close = close.iloc[:, 0]
+        close = close.dropna()
+        latest = float(close.iloc[-1])
+        prev_idx = max(0, len(close) - 6)
+        prev = float(close.iloc[prev_idx])
+        pct_chg = round((latest - prev) / prev * 100, 2)
+        ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
+        ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else latest
+        history = [{"date": d.strftime("%Y-%m-%d"), "value": round(float(v), 2)} for d, v in close.items()]
+        return round(latest, 2), pct_chg, {"ma200": round(ma200, 2) if ma200 else None, "ma20": round(ma20, 2)}, history
+    except Exception as e:
+        print(f"YF error {ticker}: {e}")
+        return None, None, {}, []
+
+def get_next_opex():
+    today = datetime.date.today()
+    for m_offset in [0, 1]:
+        year = today.year + (today.month - 1 + m_offset) // 12
+        month = (today.month - 1 + m_offset) % 12 + 1
+        first_day = datetime.date(year, month, 1)
+        # 每月第三个周五
+        days_to_fri = (4 - first_day.weekday()) % 7
+        third_fri = first_day + datetime.timedelta(days=days_to_fri + 14)
+        if third_fri >= today:
+            return third_fri.strftime("%Y-%m-%d"), (third_fri - today).days
+    return "", 0
+
+def main():
+    # 1. 拉取 FRED 数据
+    hy_oas, hy_chg, hy_hist = get_fred_series("BAMLH0A0HYM2")
+    us10y, us10y_chg, _ = get_fred_series("DGS10", 30)
+    tips10y, tips_chg, tips_hist = get_fred_series("DFII10")
+    be10y, be_chg, be_hist = get_fred_series("T10YIE")
+    s2s10, s2s10_chg, _ = get_fred_series("T10Y2Y", 30)
+    us30y, _, _ = get_fred_series("DGS30", 15)
+    us5y, _, _ = get_fred_series("DGS5", 15)
+    s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
+
+    # 2. 拉取 Yahoo Finance 行情
+    ndx, ndx_chg, ndx_ma, _ = get_yf_data("^NDX")
+    spx, spx_chg, spx_ma, spx_hist = get_yf_data("^GSPC")
+    dxy, dxy_chg, _, _ = get_yf_data("DX-Y.NYB")
+    gold, gold_chg, _, _ = get_yf_data("GC=F")
+    brent, brent_chg, _, _ = get_yf_data("BZ=F")
+    btc, btc_chg, _, _ = get_yf_data("BTC-USD")
+    vix, vix_chg, _, _ = get_yf_data("^VIX")
+    vix3m, _, _, _ = get_yf_data("^VIX3M")
+
+    vix_ratio = round(vix / vix3m, 2) if (vix and vix3m) else None
+    ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
+    gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
+    in_neg_gamma = (spx < gamma_flip_proxy) if (spx and gamma_flip_proxy) else False
+    opex_date, opex_days = get_next_opex()
+
+    # 3. 计算 0-10 分宏观流动性与微观风险温度计（越高越危险/紧缩）
+    score = 5.0
+    if hy_oas:
+        score += 1.5 if hy_oas > 4.0 else (0.8 if hy_oas > 3.5 else -0.8)
+    if vix_ratio:
+        score += 1.5 if vix_ratio > 1.0 else (0.5 if vix_ratio > 0.92 else -0.5)
+    if in_neg_gamma:
+        score += 1.0
+    if tips10y and tips10y > 2.1:
+        score += 0.8
+    if ndx_vs_ma200 and ndx_vs_ma200 < 0:
+        score += 0.7
+    thermometer = round(max(0.0, min(10.0, score)), 1)
+
+    # 4. 资产龙虎榜 (Scores on the Doors)
+    assets_perf = [
+        {"name": "纳斯达克 100", "val": ndx, "chg": ndx_chg, "unit": ""},
+        {"name": "标普 500", "val": spx, "chg": spx_chg, "unit": ""},
+        {"name": "现货黄金", "val": gold, "chg": gold_chg, "unit": "$"},
+        {"name": "布伦特原油", "val": brent, "chg": brent_chg, "unit": "$"},
+        {"name": "比特币 (BTC)", "val": btc, "chg": btc_chg, "unit": "$"},
+        {"name": "美元指数 (DXY)", "val": dxy, "chg": dxy_chg, "unit": ""},
+    ]
+    valid_perf = sorted([a for a in assets_perf if a["chg"] is not None], key=lambda x: x["chg"], reverse=True)
+
+    data = {
+        "updated_at": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+        "thermometer": thermometer,
+        "opex": {"date": opex_date, "days": opex_days},
+        "scores_on_the_doors": {
+            "top": valid_perf[:3],
+            "bottom": list(reversed(valid_perf[-3:])) if len(valid_perf) >= 3 else []
+        },
+        "metrics": {
+            "hy_oas": {"val": hy_oas, "chg": hy_chg, "unit": "%"},
+            "dxy": {"val": dxy, "chg": dxy_chg, "unit": ""},
+            "s2s10": {"val": s2s10, "chg": s2s10_chg, "unit": "%"},
+            "us10y": {"val": us10y, "chg": us10y_chg, "unit": "%"},
+            "tips10y": {"val": tips10y, "chg": tips_chg, "unit": "%"},
+            "be10y": {"val": be10y, "chg": be_chg, "unit": "%"},
+            "s5s30": {"val": s5s30, "chg": None, "unit": "%"},
+            "ndx": {"val": ndx, "chg": ndx_chg, "ma200_dev": ndx_vs_ma200},
+            "spx": {"val": spx, "chg": spx_chg, "gamma_flip_proxy": gamma_flip_proxy, "neg_gamma": in_neg_gamma},
+            "gold": {"val": gold, "chg": gold_chg},
+            "brent": {"val": brent, "chg": brent_chg},
+            "btc": {"val": btc, "chg": btc_chg},
+            "vix": {"val": vix, "chg": vix_chg},
+            "vix_ratio": {"val": vix_ratio}
+        },
+        "charts": {
+            "hy_oas": hy_hist[-120:],
+            "tips10y": tips_hist[-120:],
+            "be10y": be_hist[-120:],
+            "spx": spx_hist[-120:]
+        }
+    }
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print("Successfully updated data.json")
+
+if __name__ == "__main__":
+    main()
