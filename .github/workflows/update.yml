@@ -1,0 +1,37 @@
+name: Weekly Macro Data Update
+
+on:
+  schedule:
+    # 每周五美股收盘后自动运行（北京时间周六早晨 06:00）
+    - cron: '0 22 * * 5'
+  workflow_dispatch: # 允许你在网页上随时手动点按钮运行
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests yfinance pandas
+
+      - name: Run fetch script
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python fetch_data.py
+
+      - name: Commit and push updated data
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Macro Terminal Bot"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro data" && git push)
