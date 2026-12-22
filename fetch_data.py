@@ -1,5 +1,6 @@
 import os
 import json
+import math
 import datetime
 import requests
 import yfinance as yf
@@ -67,18 +68,135 @@ def get_next_opex():
             return third_fri.strftime("%Y-%m-%d"), (third_fri - today).days
     return "", 0
 
+def bs_gamma(S, K, T, r, sigma):
+    if S <= 0 or K <= 0 or T <= 0 or sigma <= 0.001:
+        return 0.0
+    sqrt_t = math.sqrt(T)
+    d1 = (math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrt_t)
+    nd1 = math.exp(-0.5 * d1 * d1) / math.sqrt(2.0 * math.pi)
+    return nd1 / (S * sigma * sqrt_t)
+
+def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
+    """抓取未来 45 天 SPY 期权链，计算真实 Gamma 翻转点、净 GEX、多空墙与 Put/Call OI 比"""
+    try:
+        spy = yf.Ticker("SPY")
+        hist = spy.history(period="5d")
+        if hist.empty or not spx_spot:
+            return None
+        spy_spot = float(hist["Close"].iloc[-1])
+        ratio = spx_spot / spy_spot
+
+        today = datetime.date.today()
+        valid_exps = []
+        for exp_str in spy.options:
+            exp_date = datetime.datetime.strptime(exp_str, "%Y-%m-%d").date()
+            dte = (exp_date - today).days
+            if 0 <= dte <= 45:
+                valid_exps.append((exp_str, max(dte, 1) / 365.0))
+
+        # 最多取最近 10 个到期日以保证抓取速度与稳定性
+        valid_exps = valid_exps[:10]
+        if not valid_exps:
+            return None
+
+        contracts = []
+        total_call_oi = 0.0
+        total_put_oi = 0.0
+        call_gex_by_strike = {}
+        put_gex_by_strike = {}
+
+        low_k, high_k = spy_spot * 0.85, spy_spot * 1.15
+
+        for exp_str, T in valid_exps:
+            try:
+                chain = spy.option_chain(exp_str)
+            except Exception:
+                continue
+
+            for side, df in [("call", chain.calls), ("put", chain.puts)]:
+                if df is None or df.empty:
+                    continue
+                for _, row in df.iterrows():
+                    K = row.get("strike")
+                    oi = row.get("openInterest")
+                    iv = row.get("impliedVolatility")
+                    if pd.isna(K) or pd.isna(oi) or pd.isna(iv):
+                        continue
+                    K, oi, iv = float(K), float(oi), float(iv)
+                    if oi <= 0 or iv <= 0.01 or iv > 3.0 or K < low_k or K > high_k:
+                        continue
+
+                    if side == "call":
+                        total_call_oi += oi
+                    else:
+                        total_put_oi += oi
+
+                    contracts.append((side, K, T, oi, iv))
+
+                    # 在当前现价处统计各行权价的 Gamma 墙
+                    g = bs_gamma(spy_spot, K, T, risk_free_rate, iv)
+                    gex_1pct = g * oi * 100.0 * spy_spot * spy_spot * 0.01
+                    if side == "call":
+                        call_gex_by_strike[K] = call_gex_by_strike.get(K, 0.0) + gex_1pct
+                    else:
+                        put_gex_by_strike[K] = put_gex_by_strike.get(K, 0.0) + gex_1pct
+
+        if not contracts:
+            return None
+
+        def calc_net_gex(spot_price):
+            net = 0.0
+            for side, K, T, oi, iv in contracts:
+                g = bs_gamma(spot_price, K, T, risk_free_rate, iv)
+                val = g * oi * 100.0 * spot_price * spot_price * 0.01
+                net += val if side == "call" else -val
+            return net
+
+        # 1. 当前净 GEX（单位：亿美元；1e8 = 1亿，这里换算为 亿美元 方便中文阅读）
+        spot_net_gex_b = round(calc_net_gex(spy_spot) / 1e8, 2)
+
+        # 2. 扫描上下 8% 区间寻找 Zero Gamma（Gamma 翻转点）
+        grid = [spy_spot * (0.92 + 0.16 * i / 40.0) for i in range(41)]
+        gex_vals = [calc_net_gex(p) for p in grid]
+        gamma_flip_spy = None
+        for i in range(len(grid) - 1):
+            if gex_vals[i] * gex_vals[i + 1] <= 0:
+                # 线性插值求精确零点
+                denom = gex_vals[i + 1] - gex_vals[i]
+                if denom != 0:
+                    gamma_flip_spy = grid[i] - gex_vals[i] * (grid[i + 1] - grid[i]) / denom
+                else:
+                    gamma_flip_spy = grid[i]
+                break
+
+        gamma_flip_spx = round(gamma_flip_spy * ratio, 1) if gamma_flip_spy else None
+        call_wall_spx = round(max(call_gex_by_strike, key=call_gex_by_strike.get) * ratio, 0) if call_gex_by_strike else None
+        put_wall_spx = round(max(put_gex_by_strike, key=put_gex_by_strike.get) * ratio, 0) if put_gex_by_strike else None
+        pc_oi_ratio = round(total_put_oi / total_call_oi, 2) if total_call_oi > 0 else None
+
+        return {
+            "gamma_flip": gamma_flip_spx,
+            "net_gex_100m": spot_net_gex_b,  # 单位：亿美元
+            "call_wall": int(call_wall_spx) if call_wall_spx else None,
+            "put_wall": int(put_wall_spx) if put_wall_spx else None,
+            "pc_oi_ratio": pc_oi_ratio
+        }
+    except Exception as e:
+        print(f"Options microstructure error: {e}")
+        return None
+
 def main():
-    # 1. 拉取 FRED 数据（全部保留历史序列）
+    # 1. 拉取 FRED 数据
     hy_oas, hy_chg, hy_hist = get_fred_series("BAMLH0A0HYM2")
     us10y, us10y_chg, us10y_hist = get_fred_series("DGS10")
     tips10y, tips_chg, tips_hist = get_fred_series("DFII10")
     be10y, be_chg, be_hist = get_fred_series("T10YIE")
     s2s10, s2s10_chg, s2s10_hist = get_fred_series("T10Y2Y")
-    us30y, _, us30y_hist = get_fred_series("DGS30")
-    us5y, _, us5y_hist = get_fred_series("DGS5")
+    us30y, _, _ = get_fred_series("DGS30", 30)
+    us5y, _, _ = get_fred_series("DGS5", 30)
     s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
 
-    # 2. 拉取 Yahoo Finance 行情（全部保留历史序列）
+    # 2. 拉取 Yahoo Finance 行情
     ndx, ndx_chg, ndx_ma, ndx_hist = get_yf_data("^NDX")
     spx, spx_chg, spx_ma, spx_hist = get_yf_data("^GSPC")
     dxy, dxy_chg, _, dxy_hist = get_yf_data("DX-Y.NYB")
@@ -91,11 +209,17 @@ def main():
     vix_ratio = round(vix / vix3m, 2) if (vix and vix3m) else None
     vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
+
+    # 3. 计算真实 SPY 期权微观结构（失败时自动回退至 20 日均线）
+    rf = (us10y / 100.0) if us10y else 0.045
+    opt = get_spy_options_microstructure(spx, risk_free_rate=rf) or {}
     gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
-    in_neg_gamma = (spx < gamma_flip_proxy) if (spx and gamma_flip_proxy) else False
+    real_flip = opt.get("gamma_flip")
+    active_flip = real_flip if real_flip is not None else gamma_flip_proxy
+    in_neg_gamma = (spx < active_flip) if (spx and active_flip) else False
     opex_date, opex_days = get_next_opex()
 
-    # 3. 计算 0-10 分宏观风险温度计
+    # 4. 计算 0-10 分宏观风险温度计
     score = 5.0
     if hy_oas:
         score += 1.5 if hy_oas > 4.0 else (0.8 if hy_oas > 3.5 else -0.8)
@@ -109,7 +233,7 @@ def main():
         score += 0.7
     thermometer = round(max(0.0, min(10.0, score)), 1)
 
-    # 4. 资产龙虎榜
+    # 5. 资产龙虎榜
     assets_perf = [
         {"name": "纳斯达克 100", "val": ndx, "chg": ndx_chg, "unit": ""},
         {"name": "标普 500", "val": spx, "chg": spx_chg, "unit": ""},
@@ -137,7 +261,17 @@ def main():
             "be10y": {"val": be10y, "chg": be_chg, "unit": "%"},
             "s5s30": {"val": s5s30, "chg": None, "unit": "%"},
             "ndx": {"val": ndx, "chg": ndx_chg, "ma200_dev": ndx_vs_ma200},
-            "spx": {"val": spx, "chg": spx_chg, "gamma_flip_proxy": gamma_flip_proxy, "neg_gamma": in_neg_gamma},
+            "spx": {
+                "val": spx,
+                "chg": spx_chg,
+                "gamma_flip": real_flip,
+                "gamma_flip_proxy": gamma_flip_proxy,
+                "net_gex_100m": opt.get("net_gex_100m"),
+                "call_wall": opt.get("call_wall"),
+                "put_wall": opt.get("put_wall"),
+                "pc_oi_ratio": opt.get("pc_oi_ratio"),
+                "neg_gamma": in_neg_gamma
+            },
             "gold": {"val": gold, "chg": gold_chg},
             "brent": {"val": brent, "chg": brent_chg},
             "btc": {"val": btc, "chg": btc_chg},
@@ -161,7 +295,7 @@ def main():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json with all 11 charts")
+    print("Successfully updated data.json with real options microstructure:", opt)
 
 if __name__ == "__main__":
     main()
