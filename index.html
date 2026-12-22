@@ -114,7 +114,7 @@
     .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
     .chart-name { font-size: 16px; font-weight: 800; color: var(--navy); }
     .chart-sub { font-size: 12px; color: var(--slate); }
-    .chart-wrap { height: 320px; position: relative; }
+    .chart-wrap { height: 340px; position: relative; }
 
     .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .filter-pill {
@@ -148,7 +148,6 @@
     <button class="nav-btn" onclick="switchView('radar', this)">🎙️ 大咖与 CEO 发声雷达</button>
   </div>
 
-  <!-- 标签页 1：宏观终端 -->
   <div id="view-macro" class="view-panel active">
     <header>
       <div>
@@ -185,7 +184,6 @@
       </div>
     </div>
 
-    <!-- AI 首席策略师自动研报 -->
     <div class="card accent-navy ai-box">
       <div class="ai-header">
         <div class="ai-tabs">
@@ -199,20 +197,19 @@
 
     <div class="section-title">
       <span>核心雷达指标（5 大模块自动同步）</span>
-      <span class="hint">👆 点击任意卡片，下方即刻切换近 6 个月走势图</span>
+      <span class="hint">👆 点击任意卡片，下方即刻切换走势图或 GEX 筹码分布图</span>
     </div>
     <div class="metrics-grid" id="metricsGrid"></div>
 
     <div class="card chart-box">
       <div class="chart-header">
         <div class="chart-name" id="chartTitle">高收益债信用利差 (HY OAS)</div>
-        <div class="chart-sub">近 120 个交易日走势</div>
+        <div class="chart-sub" id="chartSub">近 120 个交易日走势</div>
       </div>
       <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
     </div>
   </div>
 
-  <!-- 标签页 2：大咖与 CEO 发声雷达 -->
   <div id="view-radar" class="view-panel">
     <header>
       <div>
@@ -339,7 +336,7 @@ function renderMacro(d) {
     { key: 'be10y', label: '10Y 盈亏平衡通胀', val: fmt(m.be10y.val, '%'), sub: `10Y 名义美债 ${fmt(m.us10y.val, '%')}`, alert: '通胀预期', cls: 'blue', color: '#1D4ED8' },
     { key: 's2s10', label: '美债收益率曲线 (2s10s)', val: fmt(m.s2s10.val, '%'), sub: `5s30s 利差：${fmt(m.s5s30.val, '%')}`, alert: '曲线形态', cls: 'blue', color: '#1D4ED8' },
     { key: 'spx', label: 'SPX 真实 Gamma 区间', val: fmt(m.spx.val), sub: `${flipText}${gexText}`, alert: m.spx.neg_gamma ? '负 Gamma 高波' : '正 Gamma 稳定', cls: m.spx.neg_gamma ? 'red' : 'green', color: '#1D4ED8' },
-    { key: 'spx', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `45D 内支撑 / 阻力位`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
+    { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'vix_ratio', label: 'VIX 期限结构 (VIX/VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)}`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green', color: '#DC2626' },
     { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: fmtChg(m.ndx.chg), cls: m.ndx.chg >= 0 ? 'green' : 'red', color: '#1D4ED8' },
     { key: 'dxy', label: '美元指数 (DXY)', val: fmt(m.dxy.val), sub: `周变动：${fmtChg(m.dxy.chg)}`, alert: '流动性尺子', cls: 'blue', color: '#1D4ED8' },
@@ -365,23 +362,86 @@ function selectChart(key, title, color, el) {
   if (el) el.classList.add('active');
   document.getElementById('chartTitle').innerText = title;
 
-  const series = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
   const ctx = document.getElementById('mainChart').getContext('2d');
   if (chartInstance) chartInstance.destroy();
+
+  // 模式 1：各行权价 GEX 分布柱状图
+  if (key === 'gex_profile') {
+    const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
+    const spxNow = globalData.metrics.spx.val;
+    document.getElementById('chartSub').innerText = profile.length
+      ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）`
+      : '尚未抓取 GEX 分布数据：请先在 GitHub Actions 中点击 Run workflow 运行一次。';
+
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: profile.map(p => p.strike),
+        datasets: [
+          {
+            label: 'Call GEX (上方阻力 / 正 Gamma)',
+            data: profile.map(p => p.call_gex),
+            backgroundColor: 'rgba(22, 163, 74, 0.78)',
+            borderRadius: 3
+          },
+          {
+            label: 'Put GEX (下方支撑 / 负 Gamma)',
+            data: profile.map(p => p.put_gex),
+            backgroundColor: 'rgba(220, 38, 38, 0.78)',
+            borderRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } } },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { color: '#64748B', maxRotation: 45 } },
+          y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '亿' } }
+        }
+      }
+    });
+    return;
+  }
+
+  // 模式 2：120 日历史走势折线图（SPX 自动叠加真实 Gamma 翻转点红色虚线）
+  const series = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
+  const datasets = [{
+    label: title,
+    data: series.map(p => p.value),
+    borderColor: color,
+    backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)'),
+    borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
+  }];
+
+  let showLegend = false;
+  if (key === 'spx') {
+    const flipVal = globalData.metrics.spx.gamma_flip || globalData.metrics.spx.gamma_flip_proxy;
+    if (flipVal && series.length) {
+      datasets.push({
+        label: `真实 Gamma 翻转点 (${flipVal})`,
+        data: series.map(() => flipVal),
+        borderColor: '#DC2626',
+        borderWidth: 1.8,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false
+      });
+      showLegend = true;
+      document.getElementById('chartSub').innerText = `近 120 个交易日走势 ｜ 红色虚线 = 当前 Gamma 翻转点 (${flipVal})`;
+    } else {
+      document.getElementById('chartSub').innerText = '近 120 个交易日走势';
+    }
+  } else {
+    document.getElementById('chartSub').innerText = '近 120 个交易日走势';
+  }
+
   chartInstance = new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: series.map(p => p.date),
-      datasets: [{
-        data: series.map(p => p.value),
-        borderColor: color,
-        backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)'),
-        borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
-      }]
-    },
+    data: { labels: series.map(p => p.date), datasets: datasets },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      plugins: { legend: { display: showLegend, position: 'top', labels: { boxWidth: 14, font: { size: 12 } } } },
       scales: {
         x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } },
         y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } }
