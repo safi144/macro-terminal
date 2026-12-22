@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>私人宏观与期权微观结构终端</title>
+  <title>私人宏观与大咖雷达终端</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -14,9 +14,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif;
-      background: var(--bg); color: var(--navy); line-height: 1.5; padding: 24px 16px 60px;
+      background: var(--bg); color: var(--navy); line-height: 1.5; padding: 20px 16px 60px;
     }
     .container { max-width: 1120px; margin: 0 auto; }
+
+    /* 顶部双标签导航 */
+    .nav-bar {
+      display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: #fff; color: var(--slate); border: 1px solid var(--border);
+      padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .nav-btn:hover { border-color: #94A3B8; color: var(--navy); }
+    .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
       gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
@@ -27,11 +42,11 @@
     }
     h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { color: var(--slate); font-size: 13px; margin-top: 4px; }
-    button {
+    button.action-btn {
       background: var(--navy); color: #fff; border: none; padding: 10px 18px;
       border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    button:hover { opacity: 0.9; }
+    button.action-btn:hover { opacity: 0.9; }
 
     .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 24px; }
     @media (max-width: 768px) { .top-grid { grid-template-columns: 1fr; } }
@@ -76,6 +91,24 @@
     .chart-sub { font-size: 12px; color: var(--slate); }
     .chart-wrap { height: 320px; position: relative; }
 
+    /* 雷达样式 */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: #fff; border: 1px solid var(--border); color: var(--slate); cursor: pointer;
+    }
+    .filter-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .radar-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .r-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      text-decoration: none; color: inherit; transition: all 0.15s;
+    }
+    .r-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.06); }
+    .r-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate); gap: 8px; }
+    .r-title { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.45; }
+    .r-foot { font-size: 12px; color: var(--blue); font-weight: 600; }
+
     footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--slate); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .toast {
       position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff;
@@ -86,66 +119,105 @@
 </head>
 <body>
 <div class="container">
-  <header>
-    <div>
-      <div class="pill">私人宏观流动性与微观结构终端</div>
-      <h1>Macro & Microstructure Terminal</h1>
-      <div class="sub" id="updatedAt">正在加载最新云端数据...</div>
-    </div>
-    <button onclick="copyFlowShowPrompt()">✨ 一键复制 Flow Show 周报提示词</button>
-  </header>
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="switchView('macro', this)">📊 宏观与期权终端</button>
+    <button class="nav-btn" onclick="switchView('radar', this)">🎙️ 大咖与 CEO 发声雷达</button>
+  </div>
 
-  <div class="top-grid">
-    <div class="card accent-red">
-      <div class="card-title">宏观流动性与微观风险温度计 (0–10)</div>
-      <div style="display:flex; align-items:baseline; gap:12px;">
-        <div class="thermo-val" id="thermoVal">--</div>
-        <span class="badge red" id="thermoTag">加载中</span>
+  <!-- 标签页 1：宏观终端 -->
+  <div id="view-macro" class="view-panel active">
+    <header>
+      <div>
+        <div class="pill">私人宏观流动性与微观结构终端</div>
+        <h1>Macro & Microstructure Terminal</h1>
+        <div class="sub" id="updatedAt">正在加载最新云端数据...</div>
       </div>
-      <div class="thermo-bar"><div class="thermo-fill" id="thermoFill" style="width:0%"></div></div>
-      <div class="m-sub" id="opexInfo">距月度期权到期日 (OpEx)：-- 天</div>
+      <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 一键复制 Flow Show 周报提示词</button>
+    </header>
+
+    <div class="top-grid">
+      <div class="card accent-red">
+        <div class="card-title">宏观流动性与微观风险温度计 (0–10)</div>
+        <div style="display:flex; align-items:baseline; gap:12px;">
+          <div class="thermo-val" id="thermoVal">--</div>
+          <span class="badge red" id="thermoTag">加载中</span>
+        </div>
+        <div class="thermo-bar"><div class="thermo-fill" id="thermoFill" style="width:0%"></div></div>
+        <div class="m-sub" id="opexInfo">距月度期权到期日 (OpEx)：-- 天</div>
+      </div>
+
+      <div class="card accent-blue">
+        <div class="card-title">本周资产龙虎榜 (Scores on the Doors)</div>
+        <div class="scores-grid">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;">▲ 本周最强 TOP 3</div>
+            <div id="topAssets"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px;">▼ 本周最弱 BOTTOM 3</div>
+            <div id="bottomAssets"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="card accent-blue">
-      <div class="card-title">本周资产龙虎榜 (Scores on the Doors)</div>
-      <div class="scores-grid">
-        <div>
-          <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;">▲ 本周最强 TOP 3</div>
-          <div id="topAssets"></div>
-        </div>
-        <div>
-          <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px;">▼ 本周最弱 BOTTOM 3</div>
-          <div id="bottomAssets"></div>
-        </div>
+    <div class="section-title">
+      <span>核心雷达指标（5 大模块自动同步）</span>
+      <span class="hint">👆 点击任意卡片，下方即刻切换近 6 个月走势图</span>
+    </div>
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div class="card chart-box">
+      <div class="chart-header">
+        <div class="chart-name" id="chartTitle">高收益债信用利差 (HY OAS)</div>
+        <div class="chart-sub">近 120 个交易日走势</div>
       </div>
+      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
     </div>
   </div>
 
-  <div class="section-title">
-    <span>核心雷达指标（5 大模块自动同步）</span>
-    <span class="hint">👆 点击任意卡片，下方即刻切换近 6 个月走势图</span>
-  </div>
-  <div class="metrics-grid" id="metricsGrid"></div>
+  <!-- 标签页 2：大咖与 CEO 发声雷达 -->
+  <div id="view-radar" class="view-panel">
+    <header>
+      <div>
+        <div class="pill">27 位美股核心 CEO + 宏观大咖</div>
+        <h1>Voices & Interviews Radar</h1>
+        <div class="sub" id="radarUpdatedAt">正在加载过去 7 天最新发声...</div>
+      </div>
+      <button class="action-btn" onclick="copyRadarPrompt()">✨ 一键打包发给 Gemini 提炼摘要</button>
+    </header>
 
-  <div class="card chart-box" id="chartSection">
-    <div class="chart-header">
-      <div class="chart-name" id="chartTitle">高收益债信用利差 (HY OAS)</div>
-      <div class="chart-sub">近 120 个交易日走势</div>
-    </div>
-    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+    <div class="filter-row" id="radarFilters"></div>
+    <div class="radar-list" id="radarList"></div>
   </div>
 
   <footer>
     <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
-    <div>数据来源：美联储 FRED API / Yahoo Finance（每周五收盘后自动同步）</div>
+    <div>数据来源：FRED API / Yahoo Finance / Google News RSS（每日 07:00 北京时间自动巡检）</div>
   </footer>
 </div>
 
-<div class="toast" id="toast">已复制 Flow Show 周报数据包！直接粘贴发给 Gemini 即可生成深度周报。</div>
+<div class="toast" id="toast">已复制到剪贴板！</div>
 
 <script>
 let globalData = null;
+let radarData = null;
+let currentRadarFilter = 'all';
 let chartInstance = null;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function switchView(view, btn) {
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  btn.classList.add('active');
+}
 
 function fmt(v, suffix='') { return (v === null || v === undefined) ? '--' : v + suffix; }
 function fmtChg(v, suffix='%') {
@@ -153,20 +225,28 @@ function fmtChg(v, suffix='%') {
   return `${v > 0 ? '+' : ''}${v}${suffix}`;
 }
 
-async function loadData() {
+async function loadAll() {
   try {
     const res = await fetch('./data.json?t=' + Date.now());
-    if (!res.ok) throw new Error('no data');
-    globalData = await res.json();
-    render(globalData);
-  } catch (e) {
-    document.getElementById('updatedAt').innerText = '尚未生成 data.json：请先在 GitHub Actions 中点击 Run workflow 触发抓取。';
-  }
+    if (res.ok) {
+      globalData = await res.json();
+      renderMacro(globalData);
+    }
+  } catch (e) {}
+
+  try {
+    const rRes = await fetch('./radar.json?t=' + Date.now());
+    if (rRes.ok) {
+      radarData = await rRes.json();
+      renderRadar(radarData);
+    } else {
+      document.getElementById('radarUpdatedAt').innerText = '尚未生成 radar.json：请先在 GitHub Actions 中点击 Run workflow 触发首次抓取。';
+    }
+  } catch (e) {}
 }
 
-function render(d) {
+function renderMacro(d) {
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
-
   const t = d.thermometer;
   document.getElementById('thermoVal').innerText = t.toFixed(1);
   const tFill = document.getElementById('thermoFill');
@@ -241,10 +321,47 @@ function selectChart(key, title, color, el) {
   });
 }
 
+function renderRadar(r) {
+  document.getElementById('radarUpdatedAt').innerText = `过去 7 天动态自动巡检 · 最后更新：${r.updated_at}`;
+  const filters = [{ id: 'all', name: '全部动态' }].concat(r.groups.map(g => ({ id: g.id, name: `${g.name} (${g.items.length})` })));
+  document.getElementById('radarFilters').innerHTML = filters.map(f =>
+    `<div class="filter-pill ${f.id === currentRadarFilter ? 'active' : ''}" onclick="setRadarFilter('${f.id}')">${f.name}</div>`
+  ).join('');
+
+  let items = [];
+  r.groups.forEach(g => {
+    if (currentRadarFilter === 'all' || currentRadarFilter === g.id) {
+      g.items.forEach(it => items.push({ ...it, groupName: g.name }));
+    }
+  });
+
+  if (!items.length) {
+    document.getElementById('radarList').innerHTML = '<div class="sub">该分组过去 7 天暂无新抓取到的公开访谈或报道。</div>';
+    return;
+  }
+
+  document.getElementById('radarList').innerHTML = items.map(it => `
+    <a class="r-card" href="${it.link}" target="_blank" rel="noopener">
+      <div>
+        <div class="r-meta">
+          <span class="badge blue">${it.groupName}</span>
+          <span>${it.source} · ${it.date}</span>
+        </div>
+        <div class="r-title" style="margin-top:10px;">${it.title}</div>
+      </div>
+      <div class="r-foot">阅读原文 / 访谈报道 →</div>
+    </a>
+  `).join('');
+}
+
+function setRadarFilter(id) {
+  currentRadarFilter = id;
+  if (radarData) renderRadar(radarData);
+}
+
 function copyFlowShowPrompt() {
   if (!globalData) return;
-  const d = globalData;
-  const m = d.metrics;
+  const d = globalData, m = d.metrics;
   const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，结合以下我本周自动抓取的私人宏观终端数据，为我撰写一份本周《私人宏观与微观结构周报》（包含：1. 本周核心一句话 Zeitgeist；2. 资产龙虎榜点评 Scores on the Doors；3. 宏观流动性 vs 期权微观结构的核心背离 The Biggest Picture；4. 下周关键变盘点位与操作纪律）：
 
 - 数据更新时间：${d.updated_at}
@@ -255,14 +372,20 @@ function copyFlowShowPrompt() {
 - 期权微观结构：SPX ${m.spx.val} (${m.spx.chg}%)，处于 ${m.spx.neg_gamma ? '负 Gamma 高波区' : '正 Gamma 稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
 - 风险资产与大宗：NDX ${m.ndx.val} (${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜黄金 $${m.gold.val} (${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (${m.brent.chg}%)｜比特币 $${m.btc.val} (${m.btc.chg}%)`;
 
-  navigator.clipboard.writeText(prompt).then(() => {
-    const t = document.getElementById('toast');
-    t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 3500);
-  });
+  navigator.clipboard.writeText(prompt).then(() => showToast('已复制 Flow Show 周报数据包！直接粘贴发给 Gemini 即可。'));
 }
 
-loadData();
+function copyRadarPrompt() {
+  if (!radarData) return;
+  let lines = ['请帮我筛选并提炼以下过去 7 天抓取到的宏观大咖与美股核心 CEO 最新动态，挑出最值得关注的 3–5 条重磅发声，用中文提炼每条的核心观点与对二级市场的潜在影响：\n'];
+  radarData.groups.forEach(g => {
+    lines.push(`【${g.name}】`);
+    g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title} (${it.source}, ${it.date})`));
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！直接粘贴发给 Gemini 即可提炼。'));
+}
+
+loadAll();
 </script>
 </body>
 </html>
