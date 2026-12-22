@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 13:31 UTC",
+  "updated_at": "2026-12-22 13:54 UTC",
   "thermometer": 6.8,
   "opex": {
     "date": "2027-01-15",
@@ -9,8 +9,8 @@
     "top": [
       {
         "name": "布伦特原油",
-        "val": 91.35,
-        "chg": 9.84,
+        "val": 91.51,
+        "chg": 10.03,
         "unit": "$"
       },
       {
@@ -29,8 +29,8 @@
     "bottom": [
       {
         "name": "现货黄金",
-        "val": 3594.6,
-        "chg": -3.84,
+        "val": 3597.9,
+        "chg": -3.75,
         "unit": "$"
       },
       {
@@ -41,8 +41,8 @@
       },
       {
         "name": "比特币 (BTC)",
-        "val": 45173.0,
-        "chg": 0.89,
+        "val": 45101.64,
+        "chg": 0.74,
         "unit": "$"
       }
     ]
@@ -91,32 +91,32 @@
     "spx": {
       "val": 7349.16,
       "chg": 5.22,
-      "gamma_flip": 7294.9,
+      "gamma_flip": 7293.9,
       "gamma_flip_proxy": 7216.07,
-      "net_gex_100m": 133.03,
-      "call_wall": 7344,
+      "net_gex_100m": 116.02,
+      "call_wall": 7364,
       "put_wall": 7334,
-      "pc_oi_ratio": 1.0,
+      "pc_oi_ratio": 0.99,
       "neg_gamma": false
     },
     "gold": {
-      "val": 3594.6,
-      "chg": -3.84
+      "val": 3597.9,
+      "chg": -3.75
     },
     "brent": {
-      "val": 91.35,
-      "chg": 9.84
+      "val": 91.51,
+      "chg": 10.03
     },
     "btc": {
-      "val": 45173.0,
-      "chg": 0.89
+      "val": 45101.64,
+      "chg": 0.74
     },
     "vix": {
-      "val": 18.12,
-      "chg": -28.66
+      "val": 17.74,
+      "chg": -30.16
     },
     "vix_ratio": {
-      "val": 0.91
+      "val": 0.89
     }
   },
   "charts": {
@@ -2530,6 +2530,188 @@
         "value": 7349.16
       }
     ],
+    "gex_profile": [
+      {
+        "strike": 6900,
+        "call_gex": 0.01,
+        "put_gex": -0.21
+      },
+      {
+        "strike": 6925,
+        "call_gex": 0.14,
+        "put_gex": -2.53
+      },
+      {
+        "strike": 6950,
+        "call_gex": 0.03,
+        "put_gex": -0.73
+      },
+      {
+        "strike": 6975,
+        "call_gex": 0.25,
+        "put_gex": -2.23
+      },
+      {
+        "strike": 7000,
+        "call_gex": 0.14,
+        "put_gex": -1.14
+      },
+      {
+        "strike": 7025,
+        "call_gex": 0.67,
+        "put_gex": -4.53
+      },
+      {
+        "strike": 7050,
+        "call_gex": 0.12,
+        "put_gex": -0.39
+      },
+      {
+        "strike": 7075,
+        "call_gex": 0.56,
+        "put_gex": -3.92
+      },
+      {
+        "strike": 7100,
+        "call_gex": 0.16,
+        "put_gex": -0.46
+      },
+      {
+        "strike": 7125,
+        "call_gex": 0.77,
+        "put_gex": -3.69
+      },
+      {
+        "strike": 7150,
+        "call_gex": 0.29,
+        "put_gex": -1.02
+      },
+      {
+        "strike": 7175,
+        "call_gex": 2.12,
+        "put_gex": -4.97
+      },
+      {
+        "strike": 7200,
+        "call_gex": 0.57,
+        "put_gex": -1.71
+      },
+      {
+        "strike": 7225,
+        "call_gex": 2.26,
+        "put_gex": -6.89
+      },
+      {
+        "strike": 7250,
+        "call_gex": 1.65,
+        "put_gex": -2.21
+      },
+      {
+        "strike": 7275,
+        "call_gex": 8.34,
+        "put_gex": -9.33
+      },
+      {
+        "strike": 7300,
+        "call_gex": 2.91,
+        "put_gex": -3.8
+      },
+      {
+        "strike": 7325,
+        "call_gex": 19.97,
+        "put_gex": -14.44
+      },
+      {
+        "strike": 7350,
+        "call_gex": 36.62,
+        "put_gex": -3.52
+      },
+      {
+        "strike": 7375,
+        "call_gex": 50.23,
+        "put_gex": -5.09
+      },
+      {
+        "strike": 7400,
+        "call_gex": 7.35,
+        "put_gex": -0.43
+      },
+      {
+        "strike": 7425,
+        "call_gex": 16.69,
+        "put_gex": -2.8
+      },
+      {
+        "strike": 7450,
+        "call_gex": 3.37,
+        "put_gex": -0.19
+      },
+      {
+        "strike": 7475,
+        "call_gex": 12.0,
+        "put_gex": -2.26
+      },
+      {
+        "strike": 7500,
+        "call_gex": 1.13,
+        "put_gex": -0.11
+      },
+      {
+        "strike": 7525,
+        "call_gex": 20.5,
+        "put_gex": -1.94
+      },
+      {
+        "strike": 7550,
+        "call_gex": 0.46,
+        "put_gex": -0.04
+      },
+      {
+        "strike": 7575,
+        "call_gex": 5.63,
+        "put_gex": -0.54
+      },
+      {
+        "strike": 7600,
+        "call_gex": 0.25,
+        "put_gex": -0.0
+      },
+      {
+        "strike": 7625,
+        "call_gex": 2.97,
+        "put_gex": -0.45
+      },
+      {
+        "strike": 7650,
+        "call_gex": 0.16,
+        "put_gex": -0.0
+      },
+      {
+        "strike": 7675,
+        "call_gex": 3.73,
+        "put_gex": -0.04
+      },
+      {
+        "strike": 7700,
+        "call_gex": 0.17,
+        "put_gex": -0.0
+      },
+      {
+        "strike": 7725,
+        "call_gex": 0.92,
+        "put_gex": -0.04
+      },
+      {
+        "strike": 7750,
+        "call_gex": 0.1,
+        "put_gex": -0.0
+      },
+      {
+        "strike": 7775,
+        "call_gex": 1.72,
+        "put_gex": -0.03
+      }
+    ],
     "vix_ratio": [
       {
         "date": "2026-07-02",
@@ -4455,7 +4637,7 @@
       },
       {
         "date": "2026-12-22",
-        "value": 3594.6
+        "value": 3597.9
       }
     ],
     "brent": [
@@ -4937,7 +5119,7 @@
       },
       {
         "date": "2026-12-22",
-        "value": 91.35
+        "value": 91.51
       }
     ],
     "btc": [
@@ -5419,7 +5601,7 @@
       },
       {
         "date": "2026-12-22",
-        "value": 45173.0
+        "value": 45101.64
       }
     ]
   }
