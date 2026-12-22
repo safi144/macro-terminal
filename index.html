@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>私人宏观与期权微观结构终端</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #F8F9FA; --card: #FFFFFF; --navy: #0F172A;
+      --blue: #1D4ED8; --red: #DC2626; --green: #16A34A;
+      --slate: #64748B; --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif;
+      background: var(--bg); color: var(--navy); line-height: 1.5; padding: 24px 16px 60px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .pill {
+      display: inline-block; background: var(--navy); color: #fff; font-size: 12px;
+      font-weight: 600; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { color: var(--slate); font-size: 13px; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      background: var(--navy); color: #fff; border: none; padding: 10px 18px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+
+    .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .top-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; position: relative;
+    }
+    .card.accent-red { border-top: 3px solid var(--red); }
+    .card.accent-blue { border-top: 3px solid var(--blue); }
+    .card-title { font-size: 12px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+
+    .thermo-val { font-size: 36px; font-weight: 800; }
+    .thermo-bar { height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+    .thermo-fill { height: 100%; transition: width 0.5s; }
+    .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .score-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #F1F5F9; }
+    .up { color: var(--green); font-weight: 700; }
+    .down { color: var(--red); font-weight: 700; }
+
+    .section-title { font-size: 15px; font-weight: 800; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .m-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .m-label { font-size: 12px; color: var(--slate); display: flex; justify-content: space-between; }
+    .m-val { font-size: 22px; font-weight: 800; margin: 6px 0 4px; }
+    .m-sub { font-size: 12px; color: var(--slate); }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 600; }
+    .badge.red { background: #FEF2F2; color: var(--red); }
+    .badge.green { background: #F0FDF4; color: var(--green); }
+    .badge.blue { background: #EFF6FF; color: var(--blue); }
+
+    .chart-box { margin-top: 24px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { padding: 6px 14px; border-radius: 6px; font-size: 13px; background: #F1F5F9; color: var(--slate); cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--navy); color: #fff; }
+    .chart-wrap { height: 300px; position: relative; }
+
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--slate); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff;
+      padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 99;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="pill">私人宏观流动性与微观结构终端</div>
+      <h1>Macro & Microstructure Terminal</h1>
+      <div class="sub" id="updatedAt">正在加载最新云端数据...</div>
+    </div>
+    <div class="actions">
+      <button onclick="copyFlowShowPrompt()">✨ 一键复制 Flow Show 周报提示词</button>
+    </div>
+  </header>
+
+  <div class="top-grid">
+    <div class="card accent-red">
+      <div class="card-title">宏观流动性与微观风险温度计 (0–10)</div>
+      <div style="display:flex; align-items:baseline; gap:12px;">
+        <div class="thermo-val" id="thermoVal">--</div>
+        <span class="badge red" id="thermoTag">加载中</span>
+      </div>
+      <div class="thermo-bar"><div class="thermo-fill" id="thermoFill" style="width:0%"></div></div>
+      <div class="m-sub" id="opexInfo">距月度期权到期日 (OpEx)：-- 天</div>
+    </div>
+
+    <div class="card accent-blue">
+      <div class="card-title">本周资产龙虎榜 (Scores on the Doors)</div>
+      <div class="scores-grid">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;">▲ 本周最强 TOP 3</div>
+          <div id="topAssets"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px;">▼ 本周最弱 BOTTOM 3</div>
+          <div id="bottomAssets"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">核心雷达指标（5 大模块自动同步）</div>
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="card chart-box">
+    <div class="tabs">
+      <div class="tab active" onclick="switchChart('hy_oas', this)">高收益债信用利差 (HY OAS)</div>
+      <div class="tab" onclick="switchChart('tips10y', this)">10Y TIPS 实际收益率</div>
+      <div class="tab" onclick="switchChart('spx', this)">标普 500 走势</div>
+    </div>
+    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+  </div>
+
+  <footer>
+    <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
+    <div>数据来源：美联储 FRED API / Yahoo Finance（每周五收盘后自动同步）</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制 Flow Show 周报数据包！直接粘贴发给 Gemini 即可生成深度周报。</div>
+
+<script>
+let globalData = null;
+let chartInstance = null;
+
+function fmt(v, suffix='') { return (v === null || v === undefined) ? '--' : v + suffix; }
+function fmtChg(v, suffix='%') {
+  if (v === null || v === undefined) return '';
+  const sign = v > 0 ? '+' : '';
+  return `${sign}${v}${suffix}`;
+}
+
+async function loadData() {
+  try {
+    const res = await fetch('./data.json?t=' + Date.now());
+    if (!res.ok) throw new Error('no data');
+    globalData = await res.json();
+    render(globalData);
+  } catch (e) {
+    document.getElementById('updatedAt').innerText = '尚未生成 data.json：请先在 GitHub Actions 中点击 Run workflow 触发首次抓取。';
+  }
+}
+
+function render(d) {
+  document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
+
+  // 温度计
+  const t = d.thermometer;
+  const tVal = document.getElementById('thermoVal');
+  const tFill = document.getElementById('thermoFill');
+  const tTag = document.getElementById('thermoTag');
+  tVal.innerText = t.toFixed(1);
+  tFill.style.width = (t * 10) + '%';
+  if (t >= 7) { tFill.style.background = '#DC2626'; tTag.className = 'badge red'; tTag.innerText = '高风险 / 流动性紧缩'; }
+  else if (t >= 4.5) { tFill.style.background = '#D97706'; tTag.className = 'badge blue'; tTag.innerText = '中性震荡 / 保持警惕'; }
+  else { tFill.style.background = '#16A34A'; tTag.className = 'badge green'; tTag.innerText = '宽松 / 风险偏好良好'; }
+
+  document.getElementById('opexInfo').innerText = `距下次月度期权到期日 (OpEx ${d.opex.date})：还剩 ${d.opex.days} 天`;
+
+  // 龙虎榜
+  const renderRows = (arr) => arr.map(a =>
+    `<div class="score-row"><span>${a.name}</span><span class="${a.chg >= 0 ? 'up' : 'down'}">${fmtChg(a.chg)}</span></div>`
+  ).join('');
+  document.getElementById('topAssets').innerHTML = renderRows(d.scores_on_the_doors.top || []);
+  document.getElementById('bottomAssets').innerHTML = renderRows(d.scores_on_the_doors.bottom || []);
+
+  // 指标卡片
+  const m = d.metrics;
+  const cards = [
+    { label: '美国高收益债利差 (HY OAS)', val: fmt(m.hy_oas.val, '%'), sub: `周变动 ${fmtChg(m.hy_oas.chg, ' pct')}`, alert: m.hy_oas.val > 3.5 ? '警戒走阔' : '正常', cls: m.hy_oas.val > 3.5 ? 'red' : 'green' },
+    { label: '10Y TIPS 实际收益率', val: fmt(m.tips10y.val, '%'), sub: `周变动 ${fmtChg(m.tips10y.chg, ' pct')}`, alert: m.tips10y.val > 2.0 ? '高利率压制' : '中性', cls: m.tips10y.val > 2.0 ? 'red' : 'blue' },
+    { label: '10Y 盈亏平衡通胀', val: fmt(m.be10y.val, '%'), sub: `10Y 名义美债 ${fmt(m.us10y.val, '%')}`, alert: '通胀预期', cls: 'blue' },
+    { label: '美债收益率曲线 (2s10s / 5s30s)', val: fmt(m.s2s10.val, '%'), sub: `5s30s 利差：${fmt(m.s5s30.val, '%')}`, alert: '曲线形态', cls: 'blue' },
+    { label: 'SPX 微观结构 (Gamma 区间)', val: fmt(m.spx.val), sub: `近似翻转点(20D)：${fmt(m.spx.gamma_flip_proxy)}`, alert: m.spx.neg_gamma ? '负 Gamma 高波区' : '正 Gamma 稳定区', cls: m.spx.neg_gamma ? 'red' : 'green' },
+    { label: 'VIX 期限结构 (VIX / VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)}`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂恐慌' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green' },
+    { label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: fmtChg(m.ndx.chg), cls: m.ndx.chg >= 0 ? 'green' : 'red' },
+    { label: '美元指数 (DXY)', val: fmt(m.dxy.val), sub: `周变动：${fmtChg(m.dxy.chg)}`, alert: '流动性尺子', cls: 'blue' },
+    { label: '现货黄金 (Gold)', val: '$' + fmt(m.gold.val), sub: `周变动：${fmtChg(m.gold.chg)}`, alert: '货币试金石', cls: 'blue' },
+    { label: '布伦特原油 (Brent)', val: '$' + fmt(m.brent.val), sub: `周变动：${fmtChg(m.brent.chg)}`, alert: '地缘通胀阀', cls: 'blue' },
+    { label: '比特币 (BTC)', val: '$' + fmt(m.btc.val), sub: `周变动：${fmtChg(m.btc.chg)}`, alert: '流动性晴雨表', cls: 'blue' }
+  ];
+  document.getElementById('metricsGrid').innerHTML = cards.map(c => `
+    <div class="m-card">
+      <div class="m-label"><span>${c.label}</span><span class="badge ${c.cls}">${c.alert}</span></div>
+      <div class="m-val">${c.val}</div>
+      <div class="m-sub">${c.sub}</div>
+    </div>
+  `).join('');
+
+  switchChart('hy_oas', document.querySelector('.tab.active'));
+}
+
+function switchChart(key, el) {
+  if (!globalData) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const series = globalData.charts[key] || [];
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: series.map(p => p.date),
+      datasets: [{
+        data: series.map(p => p.value),
+        borderColor: key === 'hy_oas' ? '#DC2626' : '#1D4ED8',
+        backgroundColor: key === 'hy_oas' ? 'rgba(220,38,38,0.06)' : 'rgba(29,78,216,0.06)',
+        borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } },
+        y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } }
+      }
+    }
+  });
+}
+
+function copyFlowShowPrompt() {
+  if (!globalData) return;
+  const d = globalData;
+  const m = d.metrics;
+  const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，结合以下我本周自动抓取的私人宏观终端数据，为我撰写一份本周《私人宏观与微观结构周报》（包含：1. 本周核心一句话 Zeitgeist；2. 资产龙虎榜点评 Scores on the Doors；3. 宏观流动性 vs 期权微观结构的核心背离 The Biggest Picture；4. 下周关键变盘点位与操作纪律）：
+
+- 数据更新时间：${d.updated_at}
+- 自研宏观风险温度计：${d.thermometer} / 10
+- 距下次月度 OpEx 到期日：${d.opex.days} 天 (${d.opex.date})
+- 信用与流动性：HY OAS ${m.hy_oas.val}% (周变动 ${m.hy_oas.chg})｜DXY ${m.dxy.val} (${m.dxy.chg}%)｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
+- 利率与通胀：10Y 美债 ${m.us10y.val}%｜10Y TIPS ${m.tips10y.val}%｜10Y 盈亏平衡通胀 ${m.be10y.val}%
+- 期权微观结构：SPX ${m.spx.val} (${m.spx.chg}%)，处于 ${m.spx.neg_gamma ? '负 Gamma 高波区' : '正 Gamma 稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
+- 风险资产与大宗：NDX ${m.ndx.val} (${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜黄金 $${m.gold.val} (${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (${m.brent.chg}%)｜比特币 $${m.btc.val} (${m.btc.chg}%)`;
+
+  navigator.clipboard.writeText(prompt).then(() => {
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3500);
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>
