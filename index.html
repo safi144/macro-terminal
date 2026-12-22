@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>私人宏观与大咖雷达终端</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --bg: #F8F9FA; --card: #FFFFFF; --navy: #0F172A;
@@ -14,11 +15,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif;
-      background: var(--bg); color: var(--navy); line-height: 1.5; padding: 20px 16px 60px;
+      background: var(--bg); color: var(--navy); line-height: 1.6; padding: 20px 16px 60px;
     }
     .container { max-width: 1120px; margin: 0 auto; }
 
-    /* 顶部双标签导航 */
     .nav-bar {
       display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; flex-wrap: wrap;
     }
@@ -57,6 +57,7 @@
     }
     .card.accent-red { border-top: 3px solid var(--red); }
     .card.accent-blue { border-top: 3px solid var(--blue); }
+    .card.accent-navy { border-top: 3px solid var(--navy); }
     .card-title { font-size: 12px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
 
     .thermo-val { font-size: 36px; font-weight: 800; }
@@ -66,6 +67,31 @@
     .score-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #F1F5F9; }
     .up { color: var(--green); font-weight: 700; }
     .down { color: var(--red); font-weight: 700; }
+
+    /* AI 研报卡片样式 */
+    .ai-box { margin-bottom: 24px; }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+    .ai-tabs { display: flex; gap: 8px; }
+    .ai-tab {
+      padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      background: #F1F5F9; color: var(--slate); cursor: pointer; border: none;
+    }
+    .ai-tab.active { background: var(--navy); color: #fff; }
+    .ai-meta { font-size: 12px; color: var(--slate); }
+
+    .md-body { font-size: 14.5px; color: #1E293B; line-height: 1.75; }
+    .md-body h1, .md-body h2, .md-body h3 { color: var(--navy); margin: 16px 0 8px; font-weight: 800; }
+    .md-body h3 { font-size: 16px; }
+    .md-body p { margin-bottom: 10px; }
+    .md-body ul, .md-body ol { margin: 8px 0 12px 20px; }
+    .md-body li { margin-bottom: 6px; }
+    .md-body blockquote {
+      border-left: 4px solid var(--red); background: #FEF2F2; padding: 10px 14px;
+      border-radius: 0 8px 8px 0; margin: 12px 0; font-weight: 600; color: #7F1D1D;
+    }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .md-body th, .md-body td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .md-body th { background: #F8FAFC; font-weight: 700; }
 
     .section-title { font-size: 15px; font-weight: 800; margin: 24px 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .hint { font-size: 12px; font-weight: 500; color: var(--blue); background: #EFF6FF; padding: 3px 10px; border-radius: 99px; }
@@ -91,7 +117,6 @@
     .chart-sub { font-size: 12px; color: var(--slate); }
     .chart-wrap { height: 320px; position: relative; }
 
-    /* 雷达样式 */
     .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .filter-pill {
       padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -132,7 +157,7 @@
         <h1>Macro & Microstructure Terminal</h1>
         <div class="sub" id="updatedAt">正在加载最新云端数据...</div>
       </div>
-      <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 一键复制 Flow Show 周报提示词</button>
+      <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 复制数据包（手动精聊）</button>
     </header>
 
     <div class="top-grid">
@@ -161,6 +186,18 @@
       </div>
     </div>
 
+    <!-- 新增：AI 首席策略师自动研报 -->
+    <div class="card accent-navy ai-box">
+      <div class="ai-header">
+        <div class="ai-tabs">
+          <button class="ai-tab active" onclick="switchReport('daily', this)">⚡ 每日宏观速递（日报）</button>
+          <button class="ai-tab" onclick="switchReport('weekly', this)">🔥 《The Flow Show》周报</button>
+        </div>
+        <div class="ai-meta" id="reportMeta">AI 自动撰稿加载中...</div>
+      </div>
+      <div class="md-body" id="macroReportBody">尚未生成 AI 研报：请先在 GitHub Actions 中点击 Run workflow 触发首次生成。</div>
+    </div>
+
     <div class="section-title">
       <span>核心雷达指标（5 大模块自动同步）</span>
       <span class="hint">👆 点击任意卡片，下方即刻切换近 6 个月走势图</span>
@@ -184,16 +221,26 @@
         <h1>Voices & Interviews Radar</h1>
         <div class="sub" id="radarUpdatedAt">正在加载过去 7 天最新发声...</div>
       </div>
-      <button class="action-btn" onclick="copyRadarPrompt()">✨ 一键打包发给 Gemini 提炼摘要</button>
+      <button class="action-btn" onclick="copyRadarPrompt()">✨ 复制原文列表（手动精聊）</button>
     </header>
 
+    <!-- 新增：AI 每日重磅提炼置顶模块 -->
+    <div class="card accent-blue ai-box">
+      <div class="ai-header">
+        <div style="font-size:15px;font-weight:800;color:var(--navy);">🧠 AI 每日重磅发声提炼（Top 3–5）</div>
+        <div class="ai-meta" id="radarReportMeta">加载中...</div>
+      </div>
+      <div class="md-body" id="radarReportBody">尚未生成 AI 提炼：请先在 GitHub Actions 中点击 Run workflow 触发首次生成。</div>
+    </div>
+
+    <div class="section-title"><span>原始动态追踪（点击卡片直达原文）</span></div>
     <div class="filter-row" id="radarFilters"></div>
     <div class="radar-list" id="radarList"></div>
   </div>
 
   <footer>
     <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
-    <div>数据来源：FRED API / Yahoo Finance / Google News RSS（每日 07:00 北京时间自动巡检）</div>
+    <div>数据来源：FRED API / Yahoo Finance / Google News RSS + Gemini AI（每日 07:00 北京时间自动更新）</div>
   </footer>
 </div>
 
@@ -202,6 +249,7 @@
 <script>
 let globalData = null;
 let radarData = null;
+let reportsData = null;
 let currentRadarFilter = 'all';
 let chartInstance = null;
 
@@ -226,23 +274,39 @@ function fmtChg(v, suffix='%') {
 }
 
 async function loadAll() {
+  const ts = Date.now();
   try {
-    const res = await fetch('./data.json?t=' + Date.now());
-    if (res.ok) {
-      globalData = await res.json();
-      renderMacro(globalData);
-    }
+    const res = await fetch('./data.json?t=' + ts);
+    if (res.ok) { globalData = await res.json(); renderMacro(globalData); }
   } catch (e) {}
 
   try {
-    const rRes = await fetch('./radar.json?t=' + Date.now());
-    if (rRes.ok) {
-      radarData = await rRes.json();
-      renderRadar(radarData);
-    } else {
-      document.getElementById('radarUpdatedAt').innerText = '尚未生成 radar.json：请先在 GitHub Actions 中点击 Run workflow 触发首次抓取。';
+    const rRes = await fetch('./radar.json?t=' + ts);
+    if (rRes.ok) { radarData = await rRes.json(); renderRadar(radarData); }
+  } catch (e) {}
+
+  try {
+    const repRes = await fetch('./reports.json?t=' + ts);
+    if (repRes.ok) {
+      reportsData = await repRes.json();
+      switchReport('daily', document.querySelector('.ai-tab'));
+      document.getElementById('radarReportBody').innerHTML = marked.parse(reportsData.daily_radar || '暂无内容');
+      document.getElementById('radarReportMeta').innerText = `AI 提炼时间：${reportsData.radar_updated_at || '--'}`;
     }
   } catch (e) {}
+}
+
+function switchReport(type, btn) {
+  document.querySelectorAll('.ai-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (!reportsData) return;
+  if (type === 'daily') {
+    document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.daily_macro || '暂无日报');
+    document.getElementById('reportMeta').innerText = `日报更新：${reportsData.daily_updated_at || '--'}`;
+  } else {
+    document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.weekly_flow_show || '暂无周报');
+    document.getElementById('reportMeta').innerText = `周报更新：${reportsData.weekly_updated_at || '--'}（每周六自动刷新）`;
+  }
 }
 
 function renderMacro(d) {
@@ -362,27 +426,18 @@ function setRadarFilter(id) {
 function copyFlowShowPrompt() {
   if (!globalData) return;
   const d = globalData, m = d.metrics;
-  const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，结合以下我本周自动抓取的私人宏观终端数据，为我撰写一份本周《私人宏观与微观结构周报》（包含：1. 本周核心一句话 Zeitgeist；2. 资产龙虎榜点评 Scores on the Doors；3. 宏观流动性 vs 期权微观结构的核心背离 The Biggest Picture；4. 下周关键变盘点位与操作纪律）：
-
-- 数据更新时间：${d.updated_at}
-- 自研宏观风险温度计：${d.thermometer} / 10
-- 距下次月度 OpEx 到期日：${d.opex.days} 天 (${d.opex.date})
-- 信用与流动性：HY OAS ${m.hy_oas.val}% (周变动 ${m.hy_oas.chg})｜DXY ${m.dxy.val} (${m.dxy.chg}%)｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
-- 利率与通胀：10Y 美债 ${m.us10y.val}%｜10Y TIPS ${m.tips10y.val}%｜10Y 盈亏平衡通胀 ${m.be10y.val}%
-- 期权微观结构：SPX ${m.spx.val} (${m.spx.chg}%)，处于 ${m.spx.neg_gamma ? '负 Gamma 高波区' : '正 Gamma 稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
-- 风险资产与大宗：NDX ${m.ndx.val} (${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜黄金 $${m.gold.val} (${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (${m.brent.chg}%)｜比特币 $${m.btc.val} (${m.btc.chg}%)`;
-
-  navigator.clipboard.writeText(prompt).then(() => showToast('已复制 Flow Show 周报数据包！直接粘贴发给 Gemini 即可。'));
+  const prompt = `请你扮演美银首席策略师 Michael Hartnett，结合以下最新数据为我做深度点评：\n- 温度计：${d.thermometer}/10｜HY OAS ${m.hy_oas.val}%｜10Y 美债 ${m.us10y.val}%｜10Y TIPS ${m.tips10y.val}%｜SPX ${m.spx.val} (${m.spx.neg_gamma ? '负Gamma' : '正Gamma'})｜VIX/VIX3M ${m.vix_ratio.val}｜NDX ${m.ndx.val}｜黄金 $${m.gold.val}｜布伦特 $${m.brent.val}｜BTC $${m.btc.val}`;
+  navigator.clipboard.writeText(prompt).then(() => showToast('已复制宏观数据包！'));
 }
 
 function copyRadarPrompt() {
   if (!radarData) return;
-  let lines = ['请帮我筛选并提炼以下过去 7 天抓取到的宏观大咖与美股核心 CEO 最新动态，挑出最值得关注的 3–5 条重磅发声，用中文提炼每条的核心观点与对二级市场的潜在影响：\n'];
+  let lines = ['请帮我深度解读以下大咖与 CEO 动态：\n'];
   radarData.groups.forEach(g => {
     lines.push(`【${g.name}】`);
     g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title} (${it.source}, ${it.date})`));
   });
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！直接粘贴发给 Gemini 即可提炼。'));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！'));
 }
 
 loadAll();
