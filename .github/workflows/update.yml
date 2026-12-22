@@ -1,10 +1,10 @@
-name: Weekly Macro Data Update
+name: Daily Macro & Radar Update
 
 on:
   schedule:
-    # 每周五美股收盘后自动运行（北京时间周六早晨 06:00）
-    - cron: '0 22 * * 5'
-  workflow_dispatch: # 允许你在网页上随时手动点按钮运行
+    # 每天北京时间 07:00 自动运行（UTC 23:00）
+    - cron: '0 23 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,14 +24,16 @@ jobs:
       - name: Install dependencies
         run: pip install requests yfinance pandas
 
-      - name: Run fetch script
+      - name: Run macro & radar scripts
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python fetch_data.py
+        run: |
+          python fetch_data.py
+          python fetch_radar.py
 
       - name: Commit and push updated data
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Macro Terminal Bot"
-          git add data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro data" && git push)
+          git add data.json radar.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro & radar data" && git push)
