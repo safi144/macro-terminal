@@ -1,10 +1,59 @@
 {
-  "updated_at": "2026-12-22 06:37 UTC",
+  "updated_at": "2026-12-22 06:43 UTC",
   "groups": [
     {
       "id": "macro",
       "name": "宏观大咖",
-      "items": []
+      "items": [
+        {
+          "title": "Bank of America's Michael Hartnett Named the \"Magnificent Seven\" as a Warning. Here's How That Went.",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNd0RTTDZMTVFZaTB3Ry14MEhRVGpDUk9BcFRGZEUwdVJpUHBmRDRQNnhmWkQ1TEg4N1VldGdUUFRDa0dEcXVsSW96d0xyd25kaGpzVWxfYjl1UENWcWx3VW9YcUN5MExjdGNCQXJ4SVVyZzZPX3V6UjJXR2hTX0c3TmhuUXduYm5uSW02UjlCRFVUS0ExdVdoQWlYTzRzeE8xTWFOc2tWd3R3ZmhpWFhnUkhpOTAxQQ?oc=5",
+          "source": "The Motley Fool",
+          "date": "Sun, 20 Dec 2026"
+        },
+        {
+          "title": "Apple Is in the Magnificent Seven and Michael Hartnett's \"Cloud 9.\" Which One Is It Really?",
+          "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQa0JPeTZHNEJNd1hFbDAwaVE5c0kzYzQyUEZPMDFQZmdkVDZXZDRBSFRudGdUUHNrTnNmMzQyZFZtVTVOV3VYRkVQV3JfSTdSeE0zTHQ3ZTRNMHAtM09VVS1ZVE9JY3BrWDZoNlhReXY2Z0hhVUVrWlNmODJyelJBYnpIdmZGeTVEQWphbnJzYUZpcXNGUl9IMlVFZUFZb0JVdVp6eHBZWXU?oc=5",
+          "source": "Nasdaq",
+          "date": "Sat, 19 Dec 2026"
+        },
+        {
+          "title": "In Stocks We Trust | BofA’s Michael Hartnett Finds Plenty of Things to Worry About and Nobody Particularly Worried",
+          "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxObGZlNDVLVjh4ZGZ6MWphNFBsb2ozOW5hX3lnY1BTZlNXR0dhOTZuQzlISHhhQ1dYenplOUhNbWlNWVAxbFMxdXZtaUQxVTVxek5sZ2xjLXlSWmxKdmtwbWxrX1Q3eGNlaVdZbjZwOXVhdlNLcFpheEdLaTN3MXJKSkh3?oc=5",
+          "source": "The Dark Side Of The Boom",
+          "date": "Wed, 16 Dec 2026"
+        },
+        {
+          "title": "The Top Podcasts for Investors in 2026: What Our Analysts Listened to This Year",
+          "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNMHlLZ0tabDV6VDVycnZnZzRzd3BiWDlsS1hrTjF0X2YxWHQzSHBUbFhjRE9CWUF1R04zWGVob2pyT2RQN0dSMHlvck5fS212R3NZZUpnR1BXaGhoUzl0OXN0Tm5zZUFMb3FySXAzTGxTRjRrM1V0MzZyYjlaNm1INjVBcVRVQXEyWnVnX1dORU5ZTnVVMFVxbXhkSG9rdXFoMFA5YWdBTW4xQ3hYTlNBcXBfQko2WmdCbmc?oc=5",
+          "source": "Morningstar",
+          "date": "Mon, 21 Dec 2026"
+        },
+        {
+          "title": "BofA Anaylst Says He Sees Buying Opportunity After Global Stock Market Rout",
+          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPenB4bTBaSWt5TUl0UmJyc1BIXzRIcTdjOEw1em9WNzJOLW5IZnM2Nk90V2lpZEVNMTJyY1pmVUp5b3h2X2JSb0pRdkk5WkxUNFEwX3p1ck9Cei1Oa1hpUzAxdV9MOGxUWVIyWGF0ZUtHVHRXQUVHZ0pDWk82UGJyZnpzN2Z3N2c?oc=5",
+          "source": "International Business Times",
+          "date": "Mon, 21 Dec 2026"
+        },
+        {
+          "title": "The Dow Jones Index fell 1.4%. BofA believes the stock market correction is not over yet.",
+          "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOTWROOEdMLXJhSWVDMmJZdkVFSW1vMkNwUl9zaFdiR0Y1ZkVaemhGcUFyTFhJNVpYcjFvMDZxNG43ZmFkNThqclZpMUw1TVlDYjR3QXZ2V092aV8yWks2UU0wS29VaENueVhwc0tCdDRfSklTWm5sVWR0TUd6cm9mWTJjUEVCQnBSaDVrMmUyLXh6dVhidTk4a2NtTUhXekcyVllRODNQZ2NLdnllbmhYNzhYTGZNOG9BekE?oc=5",
+          "source": "Oninvest",
+          "date": "Tue, 15 Dec 2026"
+        },
+        {
+          "title": "How To Invest In 2027: 3 Rules To Stay Profitable And Protected In The Stock Market",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQcUlUaTlzbkFkd1lWV3NvS0M0TFFZWm1vVVRjeUpwUEh1YVVrYUI0YjhQaEgyS2hYVnRnQVNkOGJERnBCZmVOTmx5QXVua3p1ZDhlMnNqQTdUdERBbHQycHdrTkQwT1BaMDBpUEFQTmlfTFZvRU5VdENQeXBkYlF0SEhHTjk4T3Jxd1h0bHlyVXBTU1Bz?oc=5",
+          "source": "Investor's Business Daily",
+          "date": "Mon, 21 Dec 2026"
+        },
+        {
+          "title": "Watch these crucial upcoming dates to gauge the market - BofA",
+          "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPLWl0ZDRPeThNMDJNSm9EWkdMZmVlMHFldDJocE5mOTRpT1BUZ0RZM1ZQMXhHa1lXXzczSXM2RC1BZFdzOUdDY1NoejdGVzk1b2ZVU2FJa1R5WmZlQzBjV3c4MENkLTNlZTVIVFk2V0x4UmN4WlRyQ2s0dC1jUDBVNnVhb09RM1dJUi1kcWU1UnYxYWVQUHRHNEVFWHZjWEJrMVVHTlJ2dGNONzBqbXRiWGJiOEtmLXdIeTMtT09Fcw?oc=5",
+          "source": "TradingView",
+          "date": "Sun, 20 Dec 2026"
+        }
+      ]
     },
     {
       "id": "founders",
@@ -71,16 +120,16 @@
           "date": "Wed, 16 Dec 2026"
         },
         {
-          "title": "Tension Between Matthew Prince and Vail Resorts Grows Over Annual Santa Ride at Park City Mountain, UT",
-          "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOOWx3ZTJJdjhsM2dTOFMyTkNaWUUtNjdRRi0yNEprRVFSOVZEMVVGcFJWRHlUblVLWm9GczdidkRDUzdVb3dzVk84VjJvOFRVYTBtcnZxTV9LRFJDbzdFQ29FRWRDck53VWwxQU1rdmF2Rk9Oa3B1WnFjaFUxM2V4bTl6YU1FcldBZkEyTUN3dDBsMFVSZ2FHdFRrOV9BTGFFX3ZWYU01NWlaUnFINE1YRnB6SGxIeGJmN0RGcWFMeVl3ZkU?oc=5",
-          "source": "SnowBrains",
-          "date": "Thu, 17 Dec 2026"
-        },
-        {
           "title": "The internet will get scarier before it gets safer, Cloudflare CEO says",
           "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9KMVRsWGp2WlpfS1gtZ19mUzMxT08tV0xHNzFhSWhsa0FzSHMzU0FiY1NJSy0zOVFjc0U4MEtRZ2hLQ3BmUnI0My1lRG9RLUZ2RV9jWWJvN3BHMkJTekF1Z1UySzdoYjFvVjJxSzBfUXcyNUtY?oc=5",
           "source": "Quartz",
           "date": "Tue, 15 Dec 2026"
+        },
+        {
+          "title": "Tension Between Matthew Prince and Vail Resorts Grows Over Annual Santa Ride at Park City Mountain, UT",
+          "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOOWx3ZTJJdjhsM2dTOFMyTkNaWUUtNjdRRi0yNEprRVFSOVZEMVVGcFJWRHlUblVLWm9GczdidkRDUzdVb3dzVk84VjJvOFRVYTBtcnZxTV9LRFJDbzdFQ29FRWRDck53VWwxQU1rdmF2Rk9Oa3B1WnFjaFUxM2V4bTl6YU1FcldBZkEyTUN3dDBsMFVSZ2FHdFRrOV9BTGFFX3ZWYU01NWlaUnFINE1YRnB6SGxIeGJmN0RGcWFMeVl3ZkU?oc=5",
+          "source": "SnowBrains",
+          "date": "Thu, 17 Dec 2026"
         }
       ]
     },
@@ -119,21 +168,21 @@
           "date": "Thu, 17 Dec 2026"
         },
         {
+          "title": "Amazon’s CEO says backers of socialist policies can't name a place where the approach worked",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWjZYcEVRUEtLblhfbTBYT254QkR6RmE0LWZZU1lMckVWZDN4REdoanNReE9YQWdvMWNXOG93a2M5STlyaUhqcEViSHlMbHpheUN1STBKUEJxRFZaSFR6dWQ5WVhRZGlINUd1SDNqRUtsQnBGUnVPRXQzanRialdLYWZGaHdaZG1VbHRSQ3R1ODEwVzh5UmhjSmVvTWpBT3pZVjdDaU05Zw?oc=5",
+          "source": "Business Insider",
+          "date": "Thu, 17 Dec 2026"
+        },
+        {
           "title": "2026.51: Widgets and Workbenches",
           "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1zS3JOdmhJdk5xcnM2SUVqN0RBSUVBU0pDSDRIdXJaX0x1VDZ3YlRIbS1IVThNbUxiemFjSEFoTEpKR0FPUjZWTmxpR2F2UGIzYlppb2xSY3A4NkdHOWl3NU5TRQ?oc=5",
           "source": "Stratechery by Ben Thompson",
           "date": "Fri, 18 Dec 2026"
         },
         {
-          "title": "Microsoft CEO Satya Nadella takes aim at AI labs' pricing for cyber defense",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQYlVhRFJvR3FYS09lV3c0V2R3bWRIQl9mU0xKWlJOeGlKSWVFZU44cV9WQ2dGMldoYWJhdDFqNVJhejIyVDhHVmh4cnA0QUpvS2pjcXZOMXZvYVRkQWc5ZUJjMktubWxwOWdVdHpma3hnRjJfY24yOHN0Rnh4Q0Q3UVJjbWVpM3pVNGp1VFVjMng5U3FRenFuT0xlLVBhNDRJWlBreHhnUGxwV3BLVVVkSGdBQl9nQQ?oc=5",
-          "source": "Audacy",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "Amazon’s CEO says backers of socialist policies can't name a place where the approach worked",
-          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWjZYcEVRUEtLblhfbTBYT254QkR6RmE0LWZZU1lMckVWZDN4REdoanNReE9YQWdvMWNXOG93a2M5STlyaUhqcEViSHlMbHpheUN1STBKUEJxRFZaSFR6dWQ5WVhRZGlINUd1SDNqRUtsQnBGUnVPRXQzanRialdLYWZGaHdaZG1VbHRSQ3R1ODEwVzh5UmhjSmVvTWpBT3pZVjdDaU05Zw?oc=5",
-          "source": "Business Insider",
+          "title": "Amazon CEO Andy Jassy says Mamdani-backed delivery bill makes doing business in NYC ‘untenable’",
+          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQdFJzU000QTNOQjBjTnBqcnlwMUYxdzJjX2JJRllESkxKaDYwZHlNU2lqX0NTalBxYVlReURxNl9KTW1SRjJNRzF4MlZGYURzMU95TnM0YjdzWEJHUW1Ha291ZVllYjR3OV94eGNWQVFiM081cWdBS2NsTTdXeWE3RGx5bjVzNkQ0bGRva2R5aWVDbjVBSjI5QUQ1OFBiQkpNd29WU241RGxnQ1N4TkxGNDFOWmM2bkdhX0h2X09xX0RQYlFoNUZSa0szam50Zw?oc=5",
+          "source": "New York Post",
           "date": "Thu, 17 Dec 2026"
         },
         {
@@ -197,21 +246,21 @@
           "date": "Thu, 17 Dec 2026"
         },
         {
-          "title": "Sundar Pichai recollects college romance during visit to his Alma Mater",
-          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZWNJVEFVOWk2T0hfTVRISjFkMGN2SlhoT3NkdlFwaWVBMnVoNWl1WVpleExzQUliRFk5WmwzTnZOcXBJc203clhhVjB4NTJzZjl6S3ExZUVYNTV6WE9rVFdWOVNHdllWUXFLR242S2NpclViUjM5dVBkNWVRTlFGRlVHeDM5V29sN25yeUN0cjNqUQ?oc=5",
-          "source": "Mashable",
-          "date": "Fri, 18 Dec 2026"
-        },
-        {
           "title": "Google CEO Sundar Pichai Once Made a Surprising Prediction About Elon Musk — Here’s What He Said",
           "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNMHBWNzJXdmFyWWtzYlhSLVMzLXJHaWJXT2VNMnNUMkxsRHdzTzB5STFKZVNuUFZUNDZNa1V1SWdvbTEwWUk3NDFMTEJiRFJVaEVQOWdDaWxyOC1zTEJsWlp5TVZ6MXc0NTI5a3htQUFhdjhKR3NhZWdua3ZqcllsN0RJenVKaFpBQ1RiTUNhUmcwRW1OYS1TUUtCcHVEdngxOFozQWFzSVB4V0J4TXZhS0ZyUjFtV0Z4UVVLZEdfQ0E?oc=5",
           "source": "Benzinga",
           "date": "Sat, 19 Dec 2026"
         },
         {
-          "title": "New job postings and employees' log clock time just 'proved' what Jamie Dimon just said about employees g",
-          "link": "https://news.google.com/rss/articles/CBMirwJBVV95cUxQQjVxVWc0RnNyWWRoZWx2MHlZc2lPSGV1eDNLUUxTZEhzTVhqcEk2S3ppc1hQdjdxc0tpSmhnR1g3Vm8wY0lyREJvN0pSTlZKYVZkbVgzbWF6S3hPSS11LXJEbU1vM05wUmpQN2xTNUtCVmpuYVJZNWhFSmRTY3laQVJ2c1JLam4zXzdKQ1ZKX24tRlV3X05raktZbGxUc2NscTZhWktXMzhua1NBVkxDSjR3Nl9vOTVlcU5tb2lzem1DZmJWTmUwUlRjN19paXZDeGhnU3VpMEx0WVJfMXktVUxrdl9fT1pLNFhzamJuS2VEVG5ILTQ0TkplUV9RUXNtZzEtZzY2aGdyQjh0M2pNbm1NQ0V6bmlPN1o4Nm9LZkJmSUtPSUVPWnRDZTRVY0HSAbQCQVVfeXFMUHJ4c3ZWam41WXBpX3p2amNlUFFhVEcwbEhxMWZhT3NERXhXZ0ZzMU80a0xNMVdTcVdoMjFwQVZwaFJ0OGxvM0RydldaSmdCSkxwR3JJT1pxR0ZyUGJwOWZsNXRiQ1J2ZEpTSFlDY0IxcXFiLW13VlVMQ05vc05DZzhFSlQtOVBuZnRRdUZUSm1vbmJ5aTY4VWZUSy1qNlFwVFI2UjczMUptVk1BSzFOeUFjakpUWHFKSldYZU1vVzBoZmNSZkZQMDREbjdpQWRLZkhrWmVQMXJXenFoOERWc3NmN1JBc1lwVTE4RDhSdUpxaTBqSEVhaE92UzgwTXFFem5oc1pTLTA0cUNoclRBbU1UVHZFaXBnVlRKN19yeG1MWnJnb1JjNWZYMzdfc1BnZVN2aFk?oc=5",
-          "source": "The Times of India",
+          "title": "Sundar Pichai recollects college romance during visit to his Alma Mater",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZWNJVEFVOWk2T0hfTVRISjFkMGN2SlhoT3NkdlFwaWVBMnVoNWl1WVpleExzQUliRFk5WmwzTnZOcXBJc203clhhVjB4NTJzZjl6S3ExZUVYNTV6WE9rVFdWOVNHdllWUXFLR242S2NpclViUjM5dVBkNWVRTlFGRlVHeDM5V29sN25yeUN0cjNqUQ?oc=5",
+          "source": "Mashable",
+          "date": "Fri, 18 Dec 2026"
+        },
+        {
+          "title": "Greg Abel's First Year Running Berkshire Hathaway Is Almost Over. 3 Things to Watch in 2027.",
+          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQSzJhUlR6Nl9oYnI4TUxiSTVrQ0dvaDQ2X3ZyakJMVk5MamI4bzFDdXZpQ3BoeVF3NklqVFNrSzNBZzNBQ2s4SHNtMExqbXpOejFVZ1lxRFdkUm8zdUJqQmIyNElubVp3VDBkbzVxaVB4anZQWmV0QlJuSzZ5SjZpYzJHVllFdWFGWjRyZmdRTzJRajJUMWI1bTY0UUsxeUtKSVJfSl9ZdGt6M0JfRjJmUDVHWlc2QVFESld6QmtxdWx6TTI2aEU1UUFJYUZaZw?oc=5",
+          "source": "The Motley Fool",
           "date": "Tue, 15 Dec 2026"
         },
         {
