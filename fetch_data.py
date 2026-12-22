@@ -77,7 +77,7 @@ def bs_gamma(S, K, T, r, sigma):
     return nd1 / (S * sigma * sqrt_t)
 
 def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
-    """抓取未来 45 天 SPY 期权链，计算真实 Gamma 翻转点、净 GEX、多空墙与 Put/Call OI 比"""
+    """抓取未来 45 天 SPY 期权链，计算真实 Gamma 翻转点、净 GEX、多空墙、P/C OI 及各行权价 GEX 分布"""
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -94,7 +94,6 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
             if 0 <= dte <= 45:
                 valid_exps.append((exp_str, max(dte, 1) / 365.0))
 
-        # 最多取最近 10 个到期日以保证抓取速度与稳定性
         valid_exps = valid_exps[:10]
         if not valid_exps:
             return None
@@ -133,7 +132,6 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
 
                     contracts.append((side, K, T, oi, iv))
 
-                    # 在当前现价处统计各行权价的 Gamma 墙
                     g = bs_gamma(spy_spot, K, T, risk_free_rate, iv)
                     gex_1pct = g * oi * 100.0 * spy_spot * spy_spot * 0.01
                     if side == "call":
@@ -152,16 +150,13 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
                 net += val if side == "call" else -val
             return net
 
-        # 1. 当前净 GEX（单位：亿美元；1e8 = 1亿，这里换算为 亿美元 方便中文阅读）
         spot_net_gex_b = round(calc_net_gex(spy_spot) / 1e8, 2)
 
-        # 2. 扫描上下 8% 区间寻找 Zero Gamma（Gamma 翻转点）
         grid = [spy_spot * (0.92 + 0.16 * i / 40.0) for i in range(41)]
         gex_vals = [calc_net_gex(p) for p in grid]
         gamma_flip_spy = None
         for i in range(len(grid) - 1):
             if gex_vals[i] * gex_vals[i + 1] <= 0:
-                # 线性插值求精确零点
                 denom = gex_vals[i + 1] - gex_vals[i]
                 if denom != 0:
                     gamma_flip_spy = grid[i] - gex_vals[i] * (grid[i + 1] - grid[i]) / denom
@@ -174,19 +169,46 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         put_wall_spx = round(max(put_gex_by_strike, key=put_gex_by_strike.get) * ratio, 0) if put_gex_by_strike else None
         pc_oi_ratio = round(total_put_oi / total_call_oi, 2) if total_call_oi > 0 else None
 
+        # 构建现价上下 ±6% 的 SPX 各行权价 GEX 分布（按 25 点分箱，单位：亿美元）
+        bucket_call = {}
+        bucket_put = {}
+        spx_low, spx_high = spx_spot * 0.94, spx_spot * 1.06
+
+        for K, val in call_gex_by_strike.items():
+            spx_k = K * ratio
+            if spx_low <= spx_k <= spx_high:
+                b = int(round(spx_k / 25.0) * 25)
+                bucket_call[b] = bucket_call.get(b, 0.0) + val
+
+        for K, val in put_gex_by_strike.items():
+            spx_k = K * ratio
+            if spx_low <= spx_k <= spx_high:
+                b = int(round(spx_k / 25.0) * 25)
+                bucket_put[b] = bucket_put.get(b, 0.0) + val
+
+        all_buckets = sorted(set(bucket_call.keys()) | set(bucket_put.keys()))
+        gex_profile = [
+            {
+                "strike": b,
+                "call_gex": round(bucket_call.get(b, 0.0) / 1e8, 2),
+                "put_gex": round(-bucket_put.get(b, 0.0) / 1e8, 2)
+            }
+            for b in all_buckets
+        ]
+
         return {
             "gamma_flip": gamma_flip_spx,
-            "net_gex_100m": spot_net_gex_b,  # 单位：亿美元
+            "net_gex_100m": spot_net_gex_b,
             "call_wall": int(call_wall_spx) if call_wall_spx else None,
             "put_wall": int(put_wall_spx) if put_wall_spx else None,
-            "pc_oi_ratio": pc_oi_ratio
+            "pc_oi_ratio": pc_oi_ratio,
+            "gex_profile": gex_profile
         }
     except Exception as e:
         print(f"Options microstructure error: {e}")
         return None
 
 def main():
-    # 1. 拉取 FRED 数据
     hy_oas, hy_chg, hy_hist = get_fred_series("BAMLH0A0HYM2")
     us10y, us10y_chg, us10y_hist = get_fred_series("DGS10")
     tips10y, tips_chg, tips_hist = get_fred_series("DFII10")
@@ -196,7 +218,6 @@ def main():
     us5y, _, _ = get_fred_series("DGS5", 30)
     s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
 
-    # 2. 拉取 Yahoo Finance 行情
     ndx, ndx_chg, ndx_ma, ndx_hist = get_yf_data("^NDX")
     spx, spx_chg, spx_ma, spx_hist = get_yf_data("^GSPC")
     dxy, dxy_chg, _, dxy_hist = get_yf_data("DX-Y.NYB")
@@ -210,7 +231,6 @@ def main():
     vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
 
-    # 3. 计算真实 SPY 期权微观结构（失败时自动回退至 20 日均线）
     rf = (us10y / 100.0) if us10y else 0.045
     opt = get_spy_options_microstructure(spx, risk_free_rate=rf) or {}
     gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
@@ -219,7 +239,6 @@ def main():
     in_neg_gamma = (spx < active_flip) if (spx and active_flip) else False
     opex_date, opex_days = get_next_opex()
 
-    # 4. 计算 0-10 分宏观风险温度计
     score = 5.0
     if hy_oas:
         score += 1.5 if hy_oas > 4.0 else (0.8 if hy_oas > 3.5 else -0.8)
@@ -233,7 +252,6 @@ def main():
         score += 0.7
     thermometer = round(max(0.0, min(10.0, score)), 1)
 
-    # 5. 资产龙虎榜
     assets_perf = [
         {"name": "纳斯达克 100", "val": ndx, "chg": ndx_chg, "unit": ""},
         {"name": "标普 500", "val": spx, "chg": spx_chg, "unit": ""},
@@ -284,6 +302,7 @@ def main():
             "be10y": be_hist[-120:],
             "s2s10": s2s10_hist[-120:],
             "spx": spx_hist[-120:],
+            "gex_profile": opt.get("gex_profile", []),
             "vix_ratio": vix_ratio_hist[-120:],
             "ndx": ndx_hist[-120:],
             "dxy": dxy_hist[-120:],
@@ -295,7 +314,7 @@ def main():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json with real options microstructure:", opt)
+    print("Successfully updated data.json with GEX profile bins:", len(opt.get("gex_profile", [])))
 
 if __name__ == "__main__":
     main()
