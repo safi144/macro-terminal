@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 13:13 UTC",
+  "updated_at": "2026-12-22 13:31 UTC",
   "groups": [
     {
       "id": "macro",
@@ -156,9 +156,15 @@
           "date": "Mon, 21 Dec 2026"
         },
         {
-          "title": "Broadcom CEO Hock Tan Agreed to Higher Rates to Seal Anthropic’s $63 Billion Deal",
-          "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE16cmowNHF4OGFHRlk4VlhLVFhGZVVNblo3Tk80c1MzdXVjNHhIa1lvUHE0LWFwN0dGbmZ2WmJCSDN5MEF5TFdSZGdDTlJDTE9YUlFOaFh3a1JLejlPYmwzTEdheHhqak01NmdjUGtvNVpVMXJ6dE5UeQ?oc=5",
-          "source": "Observer",
+          "title": "Amazon’s CEO says backers of socialist policies can't name a place where the approach worked",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWjZYcEVRUEtLblhfbTBYT254QkR6RmE0LWZZU1lMckVWZDN4REdoanNReE9YQWdvMWNXOG93a2M5STlyaUhqcEViSHlMbHpheUN1STBKUEJxRFZaSFR6dWQ5WVhRZGlINUd1SDNqRUtsQnBGUnVPRXQzanRialdLYWZGaHdaZG1VbHRSQ3R1ODEwVzh5UmhjSmVvTWpBT3pZVjdDaU05Zw?oc=5",
+          "source": "Business Insider",
+          "date": "Thu, 17 Dec 2026"
+        },
+        {
+          "title": "NYC passes delivery bill Amazon fought, and Jassy signals company will move operations",
+          "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQalNVVkJQcURLWWZaSGJvWGNmcUxKclIzU0d6a2p4SVpfbHpVUjlmNmM4YV83YjBoUU1xdkJOejhaY2JsajUtcXZCT1Vxd3NmLWN6ajlHeWZOM00wb1B1bEpmTzZpOEp6TGlGVF85cHdvZlBWekdsaUJqN2J3dUdTc2VNZWQ4djVSYk10QWYweTFqS3YzN05ReTNjRy1GUm5SNGJiWWQ5WklnRG9vVE9sYUNlWnh3QUU?oc=5",
+          "source": "GeekWire",
           "date": "Thu, 17 Dec 2026"
         },
         {
@@ -168,22 +174,16 @@
           "date": "Fri, 18 Dec 2026"
         },
         {
-          "title": "Microsoft CEO Satya Nadella takes aim at AI labs' pricing for cyber defense",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQYlVhRFJvR3FYS09lV3c0V2R3bWRIQl9mU0xKWlJOeGlKSWVFZU44cV9WQ2dGMldoYWJhdDFqNVJhejIyVDhHVmh4cnA0QUpvS2pjcXZOMXZvYVRkQWc5ZUJjMktubWxwOWdVdHpma3hnRjJfY24yOHN0Rnh4Q0Q3UVJjbWVpM3pVNGp1VFVjMng5U3FRenFuT0xlLVBhNDRJWlBreHhnUGxwV3BLVVVkSGdBQl9nQQ?oc=5",
-          "source": "Audacy",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "Amazon’s CEO says backers of socialist policies can't name a place where the approach worked",
-          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWjZYcEVRUEtLblhfbTBYT254QkR6RmE0LWZZU1lMckVWZDN4REdoanNReE9YQWdvMWNXOG93a2M5STlyaUhqcEViSHlMbHpheUN1STBKUEJxRFZaSFR6dWQ5WVhRZGlINUd1SDNqRUtsQnBGUnVPRXQzanRialdLYWZGaHdaZG1VbHRSQ3R1ODEwVzh5UmhjSmVvTWpBT3pZVjdDaU05Zw?oc=5",
-          "source": "Business Insider",
-          "date": "Thu, 17 Dec 2026"
-        },
-        {
           "title": "Amazon CEO Andy Jassy says Mamdani-backed delivery bill makes doing business in NYC ‘untenable’",
           "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQdFJzU000QTNOQjBjTnBqcnlwMUYxdzJjX2JJRllESkxKaDYwZHlNU2lqX0NTalBxYVlReURxNl9KTW1SRjJNRzF4MlZGYURzMU95TnM0YjdzWEJHUW1Ha291ZVllYjR3OV94eGNWQVFiM081cWdBS2NsTTdXeWE3RGx5bjVzNkQ0bGRva2R5aWVDbjVBSjI5QUQ1OFBiQkpNd29WU241RGxnQ1N4TkxGNDFOWmM2bkdhX0h2X09xX0RQYlFoNUZSa0szam50Zw?oc=5",
           "source": "New York Post",
           "date": "Thu, 17 Dec 2026"
+        },
+        {
+          "title": "Microsoft CEO Satya Nadella takes aim at AI labs' pricing for cyber defense",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQYlVhRFJvR3FYS09lV3c0V2R3bWRIQl9mU0xKWlJOeGlKSWVFZU44cV9WQ2dGMldoYWJhdDFqNVJhejIyVDhHVmh4cnA0QUpvS2pjcXZOMXZvYVRkQWc5ZUJjMktubWxwOWdVdHpma3hnRjJfY24yOHN0Rnh4Q0Q3UVJjbWVpM3pVNGp1VFVjMng5U3FRenFuT0xlLVBhNDRJWlBreHhnUGxwV3BLVVVkSGdBQl9nQQ?oc=5",
+          "source": "Audacy",
+          "date": "Mon, 21 Dec 2026"
         },
         {
           "title": "Watch CNBC's full interview with GE Aerospace CEO Larry Culp",
@@ -262,30 +262,6 @@
           "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPcGJNd1NJTWZieFoxS051U2JpU1hURmFoUG1JRWR2Y0xXcGJnZ0Z6dFczTEVKX1ZEZkQ0cTFBalpvZHc4VExfRk9VZlpxVTF5TU9nZXlUY0RlMmh0by1VVmZjZ2dpeEp0V3lXSHVHU05LYzBMR1VVUGd6S0o0NGJUR3dQeUc3OVhzdElPSnVGUlpEdw?oc=5",
           "source": "The Business Journals",
           "date": "Thu, 17 Dec 2026"
-        },
-        {
-          "title": "Netflix Conquered Everything, and Now It Needs to Figure Out What It Is",
-          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORHFlRXYwOWoyUlk4RG13dm5tWnp3T2tLRlhyTHVRek1DcTl0cWtpSzhWMXE2Yjdfdk5QQ3Bzc09QWDFtQUtvZnRSeUpWV2EyUVdLc0lxTzNEZk1tQ05UdGFfc0s1dTFiMHRxbjI1UlZQX0prVUFqQkItLXBaTjJpYktPMnd3RzFZU25TZW9JYTdYZVMtNE1xN0d2R0R5czlsbGdYWDlQeENsUWJabEtnS3V6Yw?oc=5",
-          "source": "Bloomberg.com",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "Costco gets $489M in tariff refunds. Here's what's cheaper",
-          "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9ycjh6bVZoOXV5bThkZ1pxWHpocU9NN3RtaXFwanBfMFI4RDR3S1hPYzJsRmZtWDNSZXVCQlNKdHU5NklHRGU3ZjhuaDBlX25QR2ZNdU1MSUxvbFpvd0dGazIyRGFIWDFucGk2UHJEcTBTb3lWNWJNMw?oc=5",
-          "source": "Charlotte Observer",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "Ted Sarandos Sold $13.9M of NFLX Stock in 2026, Down 93%",
-          "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPX05FTm5FT2hESFNZV29xS0FDUm1ZS2xCcnFzZWt2YUQ1Sk4yX2J3UGZVV2tLeHVmS3prbUFKa2hhbTg1V2o1NVBBZV9WS3lKdEVjblc1WVZMRklsemVqUEJsVEs5UW1MbWNmc2tEY0xpT19zNWdxdWlBNEs0ZmRobXc5ckY2LWxu?oc=5",
-          "source": "FourWeekMBA",
-          "date": "Tue, 22 Dec 2026"
-        },
-        {
-          "title": "Costco to cut prices on these staple items with tariff refund",
-          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOY3NSc1dOMXVRYjFFMXo2cVpLLUxmbHFQdTBiM1B6bjdSX0VEWnhRZHB4UklfX2JSNDh6UHhRNHRxUWowRVRkV000X1NnZWdYWXgwQ2tsVWVHWGJBczBkckpranVRb3Z5X181aHhfN3dvSGFMa1VzeGR0VG0yQmRNeHlJazV1VEhhRFFwV0dzODkzOUF5anlBaWhsUEd4bURmRmg4WnV4SFYtUHdqZ0p0M1N6SdIBswFBVV95cUxOY3NSc1dOMXVRYjFFMXo2cVpLLUxmbHFQdTBiM1B6bjdSX0VEWnhRZHB4UklfX2JSNDh6UHhRNHRxUWowRVRkV000X1NnZWdYWXgwQ2tsVWVHWGJBczBkckpranVRb3Z5X181aHhfN3dvSGFMa1VzeGR0VG0yQmRNeHlJazV1VEhhRFFwV0dzODkzOUF5anlBaWhsUEd4bURmRmg4WnV4SFYtUHdqZ0p0M1N6SQ?oc=5",
-          "source": "FOX40",
-          "date": "Mon, 21 Dec 2026"
         }
       ]
     }
