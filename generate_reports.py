@@ -4,7 +4,7 @@ import datetime
 import requests
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash"
 
 def call_gemini(prompt):
     if not GEMINI_API_KEY:
