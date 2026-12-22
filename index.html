@@ -403,3 +403,54 @@ function renderRadar(r) {
       g.items.forEach(it => items.push({ ...it, groupName: g.name }));
     }
   });
+
+  if (!items.length) {
+    document.getElementById('radarList').innerHTML = '<div class="sub">该分组过去 7 天暂无新抓取到的公开访谈或报道。</div>';
+    return;
+  }
+
+  document.getElementById('radarList').innerHTML = items.map(it => `
+    <a class="r-card" href="${it.link}" target="_blank" rel="noopener">
+      <div>
+        <div class="r-meta">
+          <span class="badge blue">${it.groupName}</span>
+          <span>${it.source} · ${it.date}</span>
+        </div>
+        <div class="r-title" style="margin-top:10px;">${it.title}</div>
+      </div>
+      <div class="r-foot">阅读原文 / 访谈报道 →</div>
+    </a>
+  `).join('');
+}
+
+function setRadarFilter(id) {
+  currentRadarFilter = id;
+  if (radarData) renderRadar(radarData);
+}
+
+function copyFlowShowPrompt() {
+  if (!globalData) return;
+  const d = globalData, m = d.metrics;
+  const flip = m.spx.gamma_flip ? `真实翻转点 ${m.spx.gamma_flip}` : `20D近似 ${m.spx.gamma_flip_proxy}`;
+  const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识风格，结合以下最新数据为我做深度点评：
+- 数据时间：${d.updated_at}｜温度计：${d.thermometer}/10｜距 OpEx：${d.opex.days}天 (${d.opex.date})
+- 信用与利率：HY OAS ${m.hy_oas.val}% (周变动 ${m.hy_oas.chg})｜10Y 美债 ${m.us10y.val}%｜10Y TIPS ${m.tips10y.val}%｜盈亏平衡通胀 ${m.be10y.val}%｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
+- 期权微观结构：SPX ${m.spx.val} (${m.spx.chg}%)，${flip}，净GEX ${m.spx.net_gex_100m}亿美元，Put Wall ${m.spx.put_wall} / Call Wall ${m.spx.call_wall}，P/C OI ${m.spx.pc_oi_ratio}，处于${m.spx.neg_gamma ? '负Gamma高波区' : '正Gamma稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
+- 风险资产与大宗：NDX ${m.ndx.val} (${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜DXY ${m.dxy.val}｜黄金 $${m.gold.val} (${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (${m.brent.chg}%)｜BTC $${m.btc.val} (${m.btc.chg}%)`;
+  navigator.clipboard.writeText(prompt).then(() => showToast('已复制含真实期权微观结构的完整数据包！'));
+}
+
+function copyRadarPrompt() {
+  if (!radarData) return;
+  let lines = ['请帮我深度解读以下大咖与 CEO 动态：\n'];
+  radarData.groups.forEach(g => {
+    lines.push(`【${g.name}】`);
+    g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title} (${it.source}, ${it.date})`));
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！'));
+}
+
+loadAll();
+</script>
+</body>
+</html>
