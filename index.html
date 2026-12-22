@@ -116,6 +116,17 @@
     .chart-sub { font-size: 12px; color: var(--slate); }
     .chart-wrap { height: 340px; position: relative; }
 
+    /* 新增：期权微观结构自动解读框 */
+    .insight-box {
+      margin-top: 18px; padding: 16px 18px; background: #F8FAFC;
+      border: 1px solid var(--border); border-left: 4px solid var(--blue);
+      border-radius: 8px; font-size: 13.5px; color: #1E293B; line-height: 1.7;
+    }
+    .insight-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .insight-box ul { margin: 0 0 0 18px; }
+    .insight-box li { margin-bottom: 6px; }
+    .insight-box strong { color: var(--navy); }
+
     .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .filter-pill {
       padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -207,6 +218,7 @@
         <div class="chart-sub" id="chartSub">近 120 个交易日走势</div>
       </div>
       <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+      <div id="chartInsight" class="insight-box" style="display:none;"></div>
     </div>
   </div>
 
@@ -304,6 +316,75 @@ function switchReport(type, btn) {
   }
 }
 
+function renderOptionsInsight() {
+  const box = document.getElementById('chartInsight');
+  if (!globalData || !globalData.metrics || !globalData.metrics.spx) {
+    box.style.display = 'none';
+    return;
+  }
+  const s = globalData.metrics.spx;
+  const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
+  const spot = s.val;
+  const flip = s.gamma_flip || s.gamma_flip_proxy;
+  const gex = s.net_gex_100m;
+  const pc = s.pc_oi_ratio;
+
+  // 1. 格局与安全垫
+  let regimeHtml = '';
+  if (spot && flip) {
+    const diffPts = (spot - flip).toFixed(1);
+    const diffPct = ((spot - flip) / flip * 100).toFixed(2);
+    if (!s.neg_gamma) {
+      const bufferWarn = Math.abs(diffPct) < 1.0
+        ? '安全垫较薄（不足 1%），需谨防突发利空一根阴线打回负 Gamma 区。'
+        : '缓冲垫相对充足，短期盘面抗震性较好。';
+      regimeHtml = `<strong>正 Gamma 减震区</strong>：现价 <strong>${spot}</strong> 位于翻转点 <strong>${flip}</strong> 上方 <strong>+${diffPts} 点（+${diffPct}%）</strong>。做市商执行“跌买涨卖”逆向对冲，天然压低波动；${bufferWarn}`;
+    } else {
+      regimeHtml = `<strong>负 Gamma 高波区（警戒）</strong>：现价 <strong>${spot}</strong> 跌破翻转点 <strong>${flip}</strong> 下方 <strong>${diffPts} 点（${diffPct}%）</strong>。做市商转为“越跌越卖、越涨越买”的顺势加速器，盘面流动性脆弱，严防剧烈波动与踩踏。`;
+    }
+    if (gex !== null && gex !== undefined) {
+      const gexDesc = Math.abs(gex) >= 50 ? '力度极强' : (Math.abs(gex) >= 20 ? '力度中等' : '力度偏弱');
+      regimeHtml += ` 当前净 GEX 为 <strong>${gex > 0 ? '+' : ''}${gex} 亿美元</strong>（${gexDesc}）。`;
+    }
+  }
+
+  // 2. 筹码分布与钉住效应
+  let wallHtml = '';
+  if (profile.length) {
+    const sortedCall = [...profile].sort((a, b) => b.call_gex - a.call_gex);
+    const sortedPut = [...profile].sort((a, b) => a.put_gex - b.put_gex);
+    const topCall = sortedCall[0];
+    const topPut = sortedPut[0];
+    const gap = Math.abs((s.call_wall || topCall.strike) - (s.put_wall || topPut.strike));
+    const pinNote = gap <= 35
+      ? '上下两堵墙贴得极近，呈现典型的<strong>“期权钉住效应（Pinning）”</strong>，指数极易被磁铁般吸在窄箱体内反复磨盘，难出流畅单边。'
+      : '多空墙之间留有正常震荡空间，可按箱体上下沿高抛低吸。';
+    wallHtml = `<strong>核心筹码墙</strong>：上方最大绿色阻力柱集中在 <strong>${topCall.strike}</strong>（约 +${topCall.call_gex} 亿$，反弹天花板）；下方最大红色支撑柱集中在 <strong>${topPut.strike}</strong>（约 ${topPut.put_gex} 亿$，短线护城河）。${pinNote}`;
+  } else if (s.call_wall && s.put_wall) {
+    wallHtml = `<strong>多空墙点位</strong>：下方 Put 支撑墙 <strong>${s.put_wall}</strong>，上方 Call 阻力墙 <strong>${s.call_wall}</strong>。`;
+  }
+
+  // 3. 情绪与操作纪律
+  let pcNote = '';
+  if (pc !== null && pc !== undefined) {
+    if (pc > 1.2) pcNote = `P/C OI 为 <strong>${pc}</strong>（机构看跌对冲偏拥挤，防御情绪浓）。`;
+    else if (pc < 0.8) pcNote = `P/C OI 为 <strong>${pc}</strong>（看涨期权占比偏高，多头情绪偏热）。`;
+    else pcNote = `P/C OI 为 <strong>${pc}</strong>（多空持仓基本均衡，资金处于观望状态）。`;
+  }
+  const topRes = s.call_wall || (profile.length ? [...profile].sort((a, b) => b.call_gex - a.call_gex)[0].strike : '--');
+  const disciplineHtml = `<strong>实战盯盘纪律</strong>：${pcNote} 靠近 <strong>${topRes}</strong> 阻力区切忌盲目追高；将 <strong>${flip}</strong> 翻转点视为多空生死线——守住则维持震荡思维，有效跌破则果断降仓或启动保护。`;
+
+  box.innerHTML = `
+    <div class="insight-title">🧭 期权微观结构自动解读（随数据实时更新）</div>
+    <ul>
+      ${regimeHtml ? `<li>${regimeHtml}</li>` : ''}
+      ${wallHtml ? `<li>${wallHtml}</li>` : ''}
+      <li>${disciplineHtml}</li>
+    </ul>
+  `;
+  box.style.display = 'block';
+}
+
 function renderMacro(d) {
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
   const t = d.thermometer;
@@ -336,7 +417,7 @@ function renderMacro(d) {
     { key: 'be10y', label: '10Y 盈亏平衡通胀', val: fmt(m.be10y.val, '%'), sub: `10Y 名义美债 ${fmt(m.us10y.val, '%')}`, alert: '通胀预期', cls: 'blue', color: '#1D4ED8' },
     { key: 's2s10', label: '美债收益率曲线 (2s10s)', val: fmt(m.s2s10.val, '%'), sub: `5s30s 利差：${fmt(m.s5s30.val, '%')}`, alert: '曲线形态', cls: 'blue', color: '#1D4ED8' },
     { key: 'spx', label: 'SPX 真实 Gamma 区间', val: fmt(m.spx.val), sub: `${flipText}${gexText}`, alert: m.spx.neg_gamma ? '负 Gamma 高波' : '正 Gamma 稳定', cls: m.spx.neg_gamma ? 'red' : 'green', color: '#1D4ED8' },
-    { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
+    { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图与解读`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'vix_ratio', label: 'VIX 期限结构 (VIX/VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)}`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green', color: '#DC2626' },
     { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: fmtChg(m.ndx.chg), cls: m.ndx.chg >= 0 ? 'green' : 'red', color: '#1D4ED8' },
     { key: 'dxy', label: '美元指数 (DXY)', val: fmt(m.dxy.val), sub: `周变动：${fmtChg(m.dxy.chg)}`, alert: '流动性尺子', cls: 'blue', color: '#1D4ED8' },
@@ -365,7 +446,13 @@ function selectChart(key, title, color, el) {
   const ctx = document.getElementById('mainChart').getContext('2d');
   if (chartInstance) chartInstance.destroy();
 
-  // 模式 1：各行权价 GEX 分布柱状图
+  // 控制期权解读框显隐
+  if (key === 'gex_profile' || key === 'spx') {
+    renderOptionsInsight();
+  } else {
+    document.getElementById('chartInsight').style.display = 'none';
+  }
+
   if (key === 'gex_profile') {
     const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
     const spxNow = globalData.metrics.spx.val;
@@ -404,7 +491,6 @@ function selectChart(key, title, color, el) {
     return;
   }
 
-  // 模式 2：120 日历史走势折线图（SPX 自动叠加真实 Gamma 翻转点红色虚线）
   const series = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
   const datasets = [{
     label: title,
