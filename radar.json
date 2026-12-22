@@ -1,59 +1,10 @@
 {
-  "updated_at": "2026-12-22 06:02 UTC",
+  "updated_at": "2026-12-22 06:37 UTC",
   "groups": [
     {
       "id": "macro",
       "name": "宏观大咖",
-      "items": [
-        {
-          "title": "Bank of America's Michael Hartnett Named the \"Magnificent Seven\" as a Warning. Here's How That Went.",
-          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNd0RTTDZMTVFZaTB3Ry14MEhRVGpDUk9BcFRGZEUwdVJpUHBmRDRQNnhmWkQ1TEg4N1VldGdUUFRDa0dEcXVsSW96d0xyd25kaGpzVWxfYjl1UENWcWx3VW9YcUN5MExjdGNCQXJ4SVVyZzZPX3V6UjJXR2hTX0c3TmhuUXduYm5uSW02UjlCRFVUS0ExdVdoQWlYTzRzeE8xTWFOc2tWd3R3ZmhpWFhnUkhpOTAxQQ?oc=5",
-          "source": "The Motley Fool",
-          "date": "Sun, 20 Dec 2026"
-        },
-        {
-          "title": "Apple Is in the Magnificent Seven and Michael Hartnett's \"Cloud 9.\" Which One Is It Really?",
-          "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQa0JPeTZHNEJNd1hFbDAwaVE5c0kzYzQyUEZPMDFQZmdkVDZXZDRBSFRudGdUUHNrTnNmMzQyZFZtVTVOV3VYRkVQV3JfSTdSeE0zTHQ3ZTRNMHAtM09VVS1ZVE9JY3BrWDZoNlhReXY2Z0hhVUVrWlNmODJyelJBYnpIdmZGeTVEQWphbnJzYUZpcXNGUl9IMlVFZUFZb0JVdVp6eHBZWXU?oc=5",
-          "source": "Nasdaq",
-          "date": "Sat, 19 Dec 2026"
-        },
-        {
-          "title": "In Stocks We Trust | BofA’s Michael Hartnett Finds Plenty of Things to Worry About and Nobody Particularly Worried",
-          "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxObGZlNDVLVjh4ZGZ6MWphNFBsb2ozOW5hX3lnY1BTZlNXR0dhOTZuQzlISHhhQ1dYenplOUhNbWlNWVAxbFMxdXZtaUQxVTVxek5sZ2xjLXlSWmxKdmtwbWxrX1Q3eGNlaVdZbjZwOXVhdlNLcFpheEdLaTN3MXJKSkh3?oc=5",
-          "source": "The Dark Side Of The Boom",
-          "date": "Wed, 16 Dec 2026"
-        },
-        {
-          "title": "The Top Podcasts for Investors in 2026: What Our Analysts Listened to This Year",
-          "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNMHlLZ0tabDV6VDVycnZnZzRzd3BiWDlsS1hrTjF0X2YxWHQzSHBUbFhjRE9CWUF1R04zWGVob2pyT2RQN0dSMHlvck5fS212R3NZZUpnR1BXaGhoUzl0OXN0Tm5zZUFMb3FySXAzTGxTRjRrM1V0MzZyYjlaNm1INjVBcVRVQXEyWnVnX1dORU5ZTnVVMFVxbXhkSG9rdXFoMFA5YWdBTW4xQ3hYTlNBcXBfQko2WmdCbmc?oc=5",
-          "source": "Morningstar",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "BofA Anaylst Says He Sees Buying Opportunity After Global Stock Market Rout",
-          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPenB4bTBaSWt5TUl0UmJyc1BIXzRIcTdjOEw1em9WNzJOLW5IZnM2Nk90V2lpZEVNMTJyY1pmVUp5b3h2X2JSb0pRdkk5WkxUNFEwX3p1ck9Cei1Oa1hpUzAxdV9MOGxUWVIyWGF0ZUtHVHRXQUVHZ0pDWk82UGJyZnpzN2Z3N2c?oc=5",
-          "source": "International Business Times",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "The Dow Jones Index fell 1.4%. BofA believes the stock market correction is not over yet.",
-          "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOTWROOEdMLXJhSWVDMmJZdkVFSW1vMkNwUl9zaFdiR0Y1ZkVaemhGcUFyTFhJNVpYcjFvMDZxNG43ZmFkNThqclZpMUw1TVlDYjR3QXZ2V092aV8yWks2UU0wS29VaENueVhwc0tCdDRfSklTWm5sVWR0TUd6cm9mWTJjUEVCQnBSaDVrMmUyLXh6dVhidTk4a2NtTUhXekcyVllRODNQZ2NLdnllbmhYNzhYTGZNOG9BekE?oc=5",
-          "source": "Oninvest",
-          "date": "Tue, 15 Dec 2026"
-        },
-        {
-          "title": "How To Invest In 2027: 3 Rules To Stay Profitable And Protected In The Stock Market",
-          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQcUlUaTlzbkFkd1lWV3NvS0M0TFFZWm1vVVRjeUpwUEh1YVVrYUI0YjhQaEgyS2hYVnRnQVNkOGJERnBCZmVOTmx5QXVua3p1ZDhlMnNqQTdUdERBbHQycHdrTkQwT1BaMDBpUEFQTmlfTFZvRU5VdENQeXBkYlF0SEhHTjk4T3Jxd1h0bHlyVXBTU1Bz?oc=5",
-          "source": "Investor's Business Daily",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "Watch these crucial upcoming dates to gauge the market - BofA",
-          "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPLWl0ZDRPeThNMDJNSm9EWkdMZmVlMHFldDJocE5mOTRpT1BUZ0RZM1ZQMXhHa1lXXzczSXM2RC1BZFdzOUdDY1NoejdGVzk1b2ZVU2FJa1R5WmZlQzBjV3c4MENkLTNlZTVIVFk2V0x4UmN4WlRyQ2s0dC1jUDBVNnVhb09RM1dJUi1kcWU1UnYxYWVQUHRHNEVFWHZjWEJrMVVHTlJ2dGNONzBqbXRiWGJiOEtmLXdIeTMtT09Fcw?oc=5",
-          "source": "TradingView",
-          "date": "Sun, 20 Dec 2026"
-        }
-      ]
+      "items": []
     },
     {
       "id": "founders",
@@ -114,10 +65,10 @@
           "date": "Sun, 20 Dec 2026"
         },
         {
-          "title": "Cloudflare’s CEO says banks are facing ‘Y2K every single day’ as AI uncovers security flaws",
-          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOMmc3SGNwdzB3NmlUMUl0amZhcW9HdXlRUzFYSVN3S2s4ZEdlOE5pZzJIanJBaDZXeGpUeGtKUHM3TDl1emZIR0FicS1YbXk4LUJwUjQtQjYxZk42dm54SC1RLUV0eHg0SGRCVHJYRVFTU2VGT25RQ2E4WG90UXNadlJ5QWZoNFpIM2dYZ25pMXdRZklCblJHdW1SOGU2blFwTVRURDJB?oc=5",
+          "title": "AppLovin's $1.5 billion bid to buy Criteo shows adtech's biggest player holds the cards",
+          "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPS1Y5eTBJeGh5ZUZsa0tld21MWXkyNkxzTzlLZjNGcUt0NUZJcG5pSkdKV0Y0WFI2cnEwU2RnaGdfckZ6WDBQUl8wM0R4WDR2RWY0cC03NUxNalNObmw1a2dKa3plNmhQQ21TTmVTS2ZNTHZPX2w1QmpyRndUWjNEbUJCYXRSNlZ0RlpwUXBqZw?oc=5",
           "source": "Business Insider",
-          "date": "Tue, 15 Dec 2026"
+          "date": "Wed, 16 Dec 2026"
         },
         {
           "title": "Tension Between Matthew Prince and Vail Resorts Grows Over Annual Santa Ride at Park City Mountain, UT",
@@ -156,12 +107,6 @@
           "date": "Mon, 21 Dec 2026"
         },
         {
-          "title": "Microsoft CEO Satya Nadella takes aim at AI labs' pricing for cyber defense",
-          "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYWs1U01ReU1aUm9LQUtHcmVuS2FTZndXcEFRZFRmbnpqbE11NWJIR19aM05NTkxmX1A1al9od0dkRGIyR2gxWV9UUkRsd194djBGcW4yTjFwUVFCenFOa2NXSXRIbE5uU2JHc0wydHVEaXYzeHh5VmpHcGdZWVZ0UFdEcEVjMnpvaEUtNXJhODdhU2ltazFrYVRFMi1vWUp0T3ZkYlRVNlhrOXBjQjdFdkt1Vks?oc=5",
-          "source": "Audacy",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
           "title": "NYC passes delivery bill Amazon fought, and Jassy signals company will move operations",
           "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQalNVVkJQcURLWWZaSGJvWGNmcUxKclIzU0d6a2p4SVpfbHpVUjlmNmM4YV83YjBoUU1xdkJOejhaY2JsajUtcXZCT1Vxd3NmLWN6ajlHeWZOM00wb1B1bEpmTzZpOEp6TGlGVF85cHdvZlBWekdsaUJqN2J3dUdTc2VNZWQ4djVSYk10QWYweTFqS3YzN05ReTNjRy1GUm5SNGJiWWQ5WklnRG9vVE9sYUNlWnh3QUU?oc=5",
           "source": "GeekWire",
@@ -178,6 +123,12 @@
           "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1zS3JOdmhJdk5xcnM2SUVqN0RBSUVBU0pDSDRIdXJaX0x1VDZ3YlRIbS1IVThNbUxiemFjSEFoTEpKR0FPUjZWTmxpR2F2UGIzYlppb2xSY3A4NkdHOWl3NU5TRQ?oc=5",
           "source": "Stratechery by Ben Thompson",
           "date": "Fri, 18 Dec 2026"
+        },
+        {
+          "title": "Microsoft CEO Satya Nadella takes aim at AI labs' pricing for cyber defense",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQYlVhRFJvR3FYS09lV3c0V2R3bWRIQl9mU0xKWlJOeGlKSWVFZU44cV9WQ2dGMldoYWJhdDFqNVJhejIyVDhHVmh4cnA0QUpvS2pjcXZOMXZvYVRkQWc5ZUJjMktubWxwOWdVdHpma3hnRjJfY24yOHN0Rnh4Q0Q3UVJjbWVpM3pVNGp1VFVjMng5U3FRenFuT0xlLVBhNDRJWlBreHhnUGxwV3BLVVVkSGdBQl9nQQ?oc=5",
+          "source": "Audacy",
+          "date": "Mon, 21 Dec 2026"
         },
         {
           "title": "Amazon’s CEO says backers of socialist policies can't name a place where the approach worked",
