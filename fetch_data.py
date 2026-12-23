@@ -88,7 +88,7 @@ def bs_gamma(S, K, T, r, sigma):
     nd1 = math.exp(-0.5 * d1 * d1) / math.sqrt(2.0 * math.pi)
     return nd1 / (S * sigma * sqrt_t)
 
-def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045,vix_iv=0.18):
+def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045, vix_iv=0.18):
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -129,6 +129,9 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045,vix_iv=0.18):
                 if df is None or df.empty:
                     continue
                 for _, row in df.iterrows():
+                    K = row.get("strike")
+                    oi = row.get("openInterest")
+                    iv = row.get("impliedVolatility")
                     if pd.isna(K) or pd.isna(oi):
                         continue
                     K, oi = float(K), float(oi)
@@ -140,11 +143,6 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045,vix_iv=0.18):
                     else:
                         iv = vix_iv
                         fallback_iv_cnt += 1
-                    if pd.isna(K) or pd.isna(oi) or pd.isna(iv):
-                        continue
-                    K, oi, iv = float(K), float(oi), float(iv)
-                    if oi <= 0 or iv <= 0.01 or iv > 3.0 or K < low_k or K > high_k:
-                        continue
 
                     if side == "call":
                         total_call_oi += oi
@@ -217,7 +215,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045,vix_iv=0.18):
             "call_wall": int(call_wall_spx) if call_wall_spx else None,
             "put_wall": int(put_wall_spx) if put_wall_spx else None,
             "pc_oi_ratio": pc_oi_ratio,
-            "gex_profile": gex_profile
+            "gex_profile": gex_profile,
             "is_vix_fallback": fallback_iv_cnt > real_iv_cnt
         }
     except Exception as e:
@@ -256,11 +254,10 @@ def main():
     vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
 
-    # 期权微观结构抓取 + 防清空保护
     rf = (us10y / 100.0) if us10y else 0.045
     vix_iv = (vix / 100.0) if vix else 0.18
     opt = get_spy_options_microstructure(spx, risk_free_rate=rf, vix_iv=vix_iv)
-        if not opt or not opt.get("gex_profile"):
+    if not opt or not opt.get("gex_profile"):
         old_spx = old_data.get("metrics", {}).get("spx", {})
         old_prof = old_data.get("charts", {}).get("gex_profile", [])
         if old_prof:
@@ -271,7 +268,8 @@ def main():
                 "call_wall": old_spx.get("call_wall"),
                 "put_wall": old_spx.get("put_wall"),
                 "pc_oi_ratio": old_spx.get("pc_oi_ratio"),
-                "gex_profile": old_prof
+                "gex_profile": old_prof,
+                "is_vix_fallback": old_spx.get("is_vix_fallback", False)
             }
         else:
             opt = {}
@@ -360,7 +358,7 @@ def main():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json (daily+weekly) with GEX bins:", len(opt.get("gex_profile", [])))
+    print("Successfully updated data.json with GEX bins:", len(opt.get("gex_profile", [])))
 
 if __name__ == "__main__":
     main()
