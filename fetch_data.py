@@ -1,6 +1,7 @@
 import os
 import json
 import math
+import time
 import datetime
 import requests
 import yfinance as yf
@@ -104,7 +105,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
             if 0 <= dte <= 45:
                 valid_exps.append((exp_str, max(dte, 1) / 365.0))
 
-        valid_exps = valid_exps[:10]
+        valid_exps = valid_exps[:6]
         if not valid_exps:
             return None
 
@@ -118,6 +119,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         for exp_str, T in valid_exps:
             try:
                 chain = spy.option_chain(exp_str)
+                time.sleep(0.5)
             except Exception:
                 continue
 
