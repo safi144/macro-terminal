@@ -2,8 +2,7 @@ name: Daily Macro & Radar Update
 
 on:
   schedule:
-    # 每天北京时间 07:00 自动运行（UTC 23:00）
-    - cron: '0 23 * * *'
+    - cron: '0 23 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -22,20 +21,23 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests yfinance pandas
+        run: pip install yfinance pandas requests
 
-      - name: Run macro, radar & AI report scripts
+      - name: Run macro, radar, AI report & alert scripts
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          ALERT_EMAIL_PASSWORD: ${{ secrets.ALERT_EMAIL_PASSWORD }}
         run: |
           python fetch_data.py
           python fetch_radar.py
           python generate_reports.py
+          python send_alerts.py
 
       - name: Commit and push updated data
         run: |
           git config --local user.email "action@github.com"
-          git config --local user.name "Macro Terminal Bot"
+          git config --local user.name "GitHub Action"
           git add data.json radar.json reports.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update macro, radar & AI reports" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update macro, radar & AI reports" && git push)
