@@ -58,11 +58,12 @@ def main():
 - 数据时间：{macro.get('updated_at')}｜宏观温度计：{macro.get('thermometer')}/10｜距 OpEx：{macro.get('opex', {}).get('days')} 天 ({macro.get('opex', {}).get('date')})
 - 信用与利率：HY OAS {m.get('hy_oas', {}).get('val')}% (日变动 {m.get('hy_oas', {}).get('chg_1d')} / 周变动 {m.get('hy_oas', {}).get('chg')})｜10Y 美债 {m.get('us10y', {}).get('val')}% (日 {m.get('us10y', {}).get('chg_1d')} / 周 {m.get('us10y', {}).get('chg')})｜10Y TIPS {m.get('tips10y', {}).get('val')}%｜盈亏平衡通胀 {m.get('be10y', {}).get('val')}%｜2s10s {m.get('s2s10', {}).get('val')}%｜5s30s {m.get('s5s30', {}).get('val')}%
 - 期权微观结构：SPX {s.get('val')} (日 {s.get('chg_1d')}% / 周 {s.get('chg')}%)，真实翻转点 {s.get('gamma_flip') or s.get('gamma_flip_proxy')}，净GEX {s.get('net_gex_100m')}亿美元，Put Wall {s.get('put_wall')} / Call Wall {s.get('call_wall')}，P/C OI {s.get('pc_oi_ratio')}，{'负Gamma高波区' if s.get('neg_gamma') else '正Gamma稳定区'}｜VIX {m.get('vix', {}).get('val')}，VIX/VIX3M = {m.get('vix_ratio', {}).get('val')}
-- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}\% / 周 {m.get('brent', {}).get('chg')}\%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
+- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}% / 周 {m.get('brent', {}).get('chg')}%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
+- 跨境与中国资产：离岸人民币 USD/CNH {m.get('usdcnh', {}).get('val')} (日 {m.get('usdcnh', {}).get('chg_1d')}% / 周 {m.get('usdcnh', {}).get('chg')}%)｜中概互联 KWEB ${m.get('kweb', {}).get('val')} (日 {m.get('kweb', {}).get('chg_1d')}% / 周 {m.get('kweb', {}).get('chg')}%)｜KWEB/NDX 强弱比 {m.get('kweb_ndx', {}).get('val')} (周 {m.get('kweb_ndx', {}).get('chg')}%)
 """
-        daily_prompt = f"""你是华尔街机构宏观策略师。请重点结合【日变动】和最新期权微观结构，撰写一份 30 秒可读完的《每日宏观与微观速递》（中文 Markdown，350 字以内，犀利精炼）：
+        daily_prompt = f"""你是华尔街机构宏观策略师。请重点结合【日变动】、期权微观结构与跨境汇率/中概强弱，撰写一份 30 秒可读完的《每日宏观与微观速递》（中文 Markdown，350 字以内，犀利精炼）：
 1. **一句话定调**（用引用块 `>` 写出今日隔夜核心温度）
-2. **隔夜核心异动与期权结构**（3 条以内要点，点出日变动最大的资产与 Gamma/多空墙状态）
+2. **隔夜核心异动与跨境流向**（3 条以内要点，点出日变动最大的资产、Gamma 状态及美元/中概强弱）
 3. **今日红线盯盘**（列出最需警惕的 1-2 个关键点位）
 
 数据如下：{macro_ctx}"""
@@ -73,12 +74,11 @@ def main():
         elif not is_valid(reports.get("daily_macro")):
             reports["daily_macro"] = "⚠️ 今日模型高峰期拥堵，将在下次定时任务自动重试（可点右上角按钮手动精聊）。"
 
-        # 周五美股收盘后（UTC 23:00 为周五晚）及周末自动刷新周报
         is_weekend = now_utc.weekday() in (4, 5, 6)
         if is_weekend or not is_valid(reports.get("weekly_flow_show")):
-            weekly_prompt = f"""请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，重点结合【周变动】与期权微观结构撰写本周《私人宏观与微观结构周报》（中文 Markdown）：
+            weekly_prompt = f"""请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，重点结合【周变动】、期权微观结构与跨境汇率/中概流向撰写本周《私人宏观与微观结构周报》（中文 Markdown）：
 1. **本周核心一句话（Zeitgeist）**
-2. **本周资产龙虎榜点评（Scores on the Doors）**
+2. **本周资产龙虎榜点评（Scores on the Doors，含美股 vs 中概/汇率）**
 3. **宏观流动性 vs. 期权微观结构的核心背离（The Biggest Picture）**
 4. **下周关键变盘点位与操作纪律（Levels & Discipline）**
 
@@ -90,7 +90,6 @@ def main():
             elif not is_valid(reports.get("weekly_flow_show")):
                 reports["weekly_flow_show"] = "⚠️ 周报生成时模型拥堵，将在下次定时任务自动重试。"
 
-    # 大咖提炼（含空列表保护：至少抓到 1 条才调用 AI）
     if radar and radar.get("groups"):
         lines = []
         item_count = 0
