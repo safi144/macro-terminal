@@ -582,9 +582,12 @@ function selectChart(key, title, color, el) {
   if (key === 'gex_profile') {
     const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
     const spxNow = globalData.metrics.spx.val;
+    const vixTag = globalData.metrics.spx.is_vix_fallback
+      ? ` ｜ ⚠️ 盘后基于实时 VIX (${globalData.metrics.vix.val}%) 估算`
+      : ' ｜ ✅ 真实期权链 IV';
     document.getElementById('chartSub').innerText = profile.length
-      ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）`
-      : '尚未抓取 GEX 分布数据：请先在 GitHub Actions 中点击 Run workflow 运行一次。';
+      ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
+      : '尚未抓取 GEX 分布数据：请先在 GitHub Actions 中点击 Run workflow 运行一次。';    
 
     chartInstance = new Chart(ctx, {
       type: 'bar',
