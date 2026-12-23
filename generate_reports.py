@@ -14,7 +14,7 @@ def call_gemini(prompt, max_retries=3):
     headers = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY}
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 2048}
+        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 8192}
     }
     for attempt in range(1, max_retries + 1):
         try:
