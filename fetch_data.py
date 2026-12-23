@@ -8,43 +8,54 @@ import pandas as pd
 
 FRED_API_KEY = os.environ.get("FRED_API_KEY", "")
 
+def load_existing_data(path="data.json"):
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
 def get_fred_series(series_id, limit=180):
     if not FRED_API_KEY:
-        return None, None, []
+        return None, None, None, []
     url = f"https://api.stlouisfed.org/fred/series/observations?series_id={series_id}&api_key={FRED_API_KEY}&file_type=json&sort_order=desc&limit={limit}"
     try:
         r = requests.get(url, timeout=15).json()
         obs = [o for o in r.get("observations", []) if o["value"] != "."]
         if not obs:
-            return None, None, []
+            return None, None, None, []
         latest = float(obs[0]["value"])
-        prev = float(obs[min(5, len(obs)-1)]["value"])
+        prev_1d = float(obs[min(1, len(obs)-1)]["value"])
+        prev_5d = float(obs[min(5, len(obs)-1)]["value"])
         history = [{"date": o["date"], "value": float(o["value"])} for o in reversed(obs)]
-        return latest, round(latest - prev, 3), history
+        return latest, round(latest - prev_1d, 3), round(latest - prev_5d, 3), history
     except Exception as e:
         print(f"FRED error {series_id}: {e}")
-        return None, None, []
+        return None, None, None, []
 
 def get_yf_data(ticker, period="1y"):
     try:
         df = yf.download(ticker, period=period, progress=False, auto_adjust=True)
         if df.empty:
-            return None, None, None, []
+            return None, None, None, {}, []
         close = df["Close"]
         if isinstance(close, pd.DataFrame):
             close = close.iloc[:, 0]
         close = close.dropna()
         latest = float(close.iloc[-1])
-        prev_idx = max(0, len(close) - 6)
-        prev = float(close.iloc[prev_idx])
-        pct_chg = round((latest - prev) / prev * 100, 2)
+        prev_1d = float(close.iloc[max(0, len(close) - 2)])
+        prev_5d = float(close.iloc[max(0, len(close) - 6)])
+        chg_1d = round((latest - prev_1d) / prev_1d * 100, 2) if prev_1d else 0.0
+        chg_5d = round((latest - prev_5d) / prev_5d * 100, 2) if prev_5d else 0.0
         ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
         ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else latest
         history = [{"date": d.strftime("%Y-%m-%d"), "value": round(float(v), 2)} for d, v in close.items()]
-        return round(latest, 2), pct_chg, {"ma200": round(ma200, 2) if ma200 else None, "ma20": round(ma20, 2)}, history
+        return round(latest, 2), chg_1d, chg_5d, {"ma200": round(ma200, 2) if ma200 else None, "ma20": round(ma20, 2)}, history
     except Exception as e:
         print(f"YF error {ticker}: {e}")
-        return None, None, {}, []
+        return None, None, None, {}, []
 
 def align_diff(hist_a, hist_b, mode="sub"):
     map_b = {p["date"]: p["value"] for p in hist_b}
@@ -77,7 +88,6 @@ def bs_gamma(S, K, T, r, sigma):
     return nd1 / (S * sigma * sqrt_t)
 
 def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
-    """抓取未来 45 天 SPY 期权链，计算真实 Gamma 翻转点、净 GEX、多空墙、P/C OI 及各行权价 GEX 分布"""
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -103,7 +113,6 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         total_put_oi = 0.0
         call_gex_by_strike = {}
         put_gex_by_strike = {}
-
         low_k, high_k = spy_spot * 0.85, spy_spot * 1.15
 
         for exp_str, T in valid_exps:
@@ -131,7 +140,6 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
                         total_put_oi += oi
 
                     contracts.append((side, K, T, oi, iv))
-
                     g = bs_gamma(spy_spot, K, T, risk_free_rate, iv)
                     gex_1pct = g * oi * 100.0 * spy_spot * spy_spot * 0.01
                     if side == "call":
@@ -158,10 +166,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         for i in range(len(grid) - 1):
             if gex_vals[i] * gex_vals[i + 1] <= 0:
                 denom = gex_vals[i + 1] - gex_vals[i]
-                if denom != 0:
-                    gamma_flip_spy = grid[i] - gex_vals[i] * (grid[i + 1] - grid[i]) / denom
-                else:
-                    gamma_flip_spy = grid[i]
+                gamma_flip_spy = grid[i] - gex_vals[i] * (grid[i + 1] - grid[i]) / denom if denom != 0 else grid[i]
                 break
 
         gamma_flip_spx = round(gamma_flip_spy * ratio, 1) if gamma_flip_spy else None
@@ -169,9 +174,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         put_wall_spx = round(max(put_gex_by_strike, key=put_gex_by_strike.get) * ratio, 0) if put_gex_by_strike else None
         pc_oi_ratio = round(total_put_oi / total_call_oi, 2) if total_call_oi > 0 else None
 
-        # 构建现价上下 ±6% 的 SPX 各行权价 GEX 分布（按 25 点分箱，单位：亿美元）
-        bucket_call = {}
-        bucket_put = {}
+        bucket_call, bucket_put = {}, {}
         spx_low, spx_high = spx_spot * 0.94, spx_spot * 1.06
 
         for K, val in call_gex_by_strike.items():
@@ -208,31 +211,57 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
         print(f"Options microstructure error: {e}")
         return None
 
+def build_scores(assets, key):
+    valid = sorted([a for a in assets if a[key] is not None], key=lambda x: x[key], reverse=True)
+    return {
+        "top": [{"name": a["name"], "chg": a[key]} for a in valid[:3]],
+        "bottom": [{"name": a["name"], "chg": a[key]} for a in reversed(valid[-3:])] if len(valid) >= 3 else []
+    }
+
 def main():
-    hy_oas, hy_chg, hy_hist = get_fred_series("BAMLH0A0HYM2")
-    us10y, us10y_chg, us10y_hist = get_fred_series("DGS10")
-    tips10y, tips_chg, tips_hist = get_fred_series("DFII10")
-    be10y, be_chg, be_hist = get_fred_series("T10YIE")
-    s2s10, s2s10_chg, s2s10_hist = get_fred_series("T10Y2Y")
-    us30y, _, _ = get_fred_series("DGS30", 30)
-    us5y, _, _ = get_fred_series("DGS5", 30)
+    old_data = load_existing_data("data.json")
+
+    hy_oas, hy_1d, hy_5d, hy_hist = get_fred_series("BAMLH0A0HYM2")
+    us10y, us10y_1d, us10y_5d, us10y_hist = get_fred_series("DGS10")
+    tips10y, tips_1d, tips_5d, tips_hist = get_fred_series("DFII10")
+    be10y, be_1d, be_5d, be_hist = get_fred_series("T10YIE")
+    s2s10, s2s10_1d, s2s10_5d, s2s10_hist = get_fred_series("T10Y2Y")
+    us30y, _, _, _ = get_fred_series("DGS30", 30)
+    us5y, _, _, _ = get_fred_series("DGS5", 30)
     s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
 
-    ndx, ndx_chg, ndx_ma, ndx_hist = get_yf_data("^NDX")
-    spx, spx_chg, spx_ma, spx_hist = get_yf_data("^GSPC")
-    dxy, dxy_chg, _, dxy_hist = get_yf_data("DX-Y.NYB")
-    gold, gold_chg, _, gold_hist = get_yf_data("GC=F")
-    brent, brent_chg, _, brent_hist = get_yf_data("BZ=F")
-    btc, btc_chg, _, btc_hist = get_yf_data("BTC-USD")
-    vix, vix_chg, _, vix_hist = get_yf_data("^VIX")
-    vix3m, _, _, vix3m_hist = get_yf_data("^VIX3M")
+    ndx, ndx_1d, ndx_5d, ndx_ma, ndx_hist = get_yf_data("^NDX")
+    spx, spx_1d, spx_5d, spx_ma, spx_hist = get_yf_data("^GSPC")
+    dxy, dxy_1d, dxy_5d, _, dxy_hist = get_yf_data("DX-Y.NYB")
+    gold, gold_1d, gold_5d, _, gold_hist = get_yf_data("GC=F")
+    brent, brent_1d, brent_5d, _, brent_hist = get_yf_data("BZ=F")
+    btc, btc_1d, btc_5d, _, btc_hist = get_yf_data("BTC-USD")
+    vix, vix_1d, vix_5d, _, vix_hist = get_yf_data("^VIX")
+    vix3m, _, _, _, vix3m_hist = get_yf_data("^VIX3M")
 
     vix_ratio = round(vix / vix3m, 2) if (vix and vix3m) else None
     vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
 
+    # 期权微观结构抓取 + 防清空保护
     rf = (us10y / 100.0) if us10y else 0.045
-    opt = get_spy_options_microstructure(spx, risk_free_rate=rf) or {}
+    opt = get_spy_options_microstructure(spx, risk_free_rate=rf)
+    if not opt or not opt.get("gex_profile"):
+        old_spx = old_data.get("metrics", {}).get("spx", {})
+        old_prof = old_data.get("charts", {}).get("gex_profile", [])
+        if old_prof:
+            print("Options fetch failed; preserving previous valid GEX profile and walls.")
+            opt = {
+                "gamma_flip": old_spx.get("gamma_flip"),
+                "net_gex_100m": old_spx.get("net_gex_100m"),
+                "call_wall": old_spx.get("call_wall"),
+                "put_wall": old_spx.get("put_wall"),
+                "pc_oi_ratio": old_spx.get("pc_oi_ratio"),
+                "gex_profile": old_prof
+            }
+        else:
+            opt = {}
+
     gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
     real_flip = opt.get("gamma_flip")
     active_flip = real_flip if real_flip is not None else gamma_flip_proxy
@@ -253,35 +282,37 @@ def main():
     thermometer = round(max(0.0, min(10.0, score)), 1)
 
     assets_perf = [
-        {"name": "纳斯达克 100", "val": ndx, "chg": ndx_chg, "unit": ""},
-        {"name": "标普 500", "val": spx, "chg": spx_chg, "unit": ""},
-        {"name": "现货黄金", "val": gold, "chg": gold_chg, "unit": "$"},
-        {"name": "布伦特原油", "val": brent, "chg": brent_chg, "unit": "$"},
-        {"name": "比特币 (BTC)", "val": btc, "chg": btc_chg, "unit": "$"},
-        {"name": "美元指数 (DXY)", "val": dxy, "chg": dxy_chg, "unit": ""},
+        {"name": "纳斯达克 100", "chg_1d": ndx_1d, "chg_5d": ndx_5d},
+        {"name": "标普 500", "chg_1d": spx_1d, "chg_5d": spx_5d},
+        {"name": "现货黄金", "chg_1d": gold_1d, "chg_5d": gold_5d},
+        {"name": "布伦特原油", "chg_1d": brent_1d, "chg_5d": brent_5d},
+        {"name": "比特币 (BTC)", "chg_1d": btc_1d, "chg_5d": btc_5d},
+        {"name": "美元指数 (DXY)", "chg_1d": dxy_1d, "chg_5d": dxy_5d},
     ]
-    valid_perf = sorted([a for a in assets_perf if a["chg"] is not None], key=lambda x: x["chg"], reverse=True)
+
+    scores_daily = build_scores(assets_perf, "chg_1d")
+    scores_weekly = build_scores(assets_perf, "chg_5d")
 
     data = {
         "updated_at": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
         "thermometer": thermometer,
         "opex": {"date": opex_date, "days": opex_days},
-        "scores_on_the_doors": {
-            "top": valid_perf[:3],
-            "bottom": list(reversed(valid_perf[-3:])) if len(valid_perf) >= 3 else []
-        },
+        "scores_daily": scores_daily,
+        "scores_weekly": scores_weekly,
+        "scores_on_the_doors": scores_weekly,
         "metrics": {
-            "hy_oas": {"val": hy_oas, "chg": hy_chg, "unit": "%"},
-            "dxy": {"val": dxy, "chg": dxy_chg, "unit": ""},
-            "s2s10": {"val": s2s10, "chg": s2s10_chg, "unit": "%"},
-            "us10y": {"val": us10y, "chg": us10y_chg, "unit": "%"},
-            "tips10y": {"val": tips10y, "chg": tips_chg, "unit": "%"},
-            "be10y": {"val": be10y, "chg": be_chg, "unit": "%"},
-            "s5s30": {"val": s5s30, "chg": None, "unit": "%"},
-            "ndx": {"val": ndx, "chg": ndx_chg, "ma200_dev": ndx_vs_ma200},
+            "hy_oas": {"val": hy_oas, "chg_1d": hy_1d, "chg": hy_5d, "unit": "%"},
+            "dxy": {"val": dxy, "chg_1d": dxy_1d, "chg": dxy_5d, "unit": ""},
+            "s2s10": {"val": s2s10, "chg_1d": s2s10_1d, "chg": s2s10_5d, "unit": "%"},
+            "us10y": {"val": us10y, "chg_1d": us10y_1d, "chg": us10y_5d, "unit": "%"},
+            "tips10y": {"val": tips10y, "chg_1d": tips_1d, "chg": tips_5d, "unit": "%"},
+            "be10y": {"val": be10y, "chg_1d": be_1d, "chg": be_5d, "unit": "%"},
+            "s5s30": {"val": s5s30, "chg_1d": None, "chg": None, "unit": "%"},
+            "ndx": {"val": ndx, "chg_1d": ndx_1d, "chg": ndx_5d, "ma200_dev": ndx_vs_ma200},
             "spx": {
                 "val": spx,
-                "chg": spx_chg,
+                "chg_1d": spx_1d,
+                "chg": spx_5d,
                 "gamma_flip": real_flip,
                 "gamma_flip_proxy": gamma_flip_proxy,
                 "net_gex_100m": opt.get("net_gex_100m"),
@@ -290,10 +321,10 @@ def main():
                 "pc_oi_ratio": opt.get("pc_oi_ratio"),
                 "neg_gamma": in_neg_gamma
             },
-            "gold": {"val": gold, "chg": gold_chg},
-            "brent": {"val": brent, "chg": brent_chg},
-            "btc": {"val": btc, "chg": btc_chg},
-            "vix": {"val": vix, "chg": vix_chg},
+            "gold": {"val": gold, "chg_1d": gold_1d, "chg": gold_5d},
+            "brent": {"val": brent, "chg_1d": brent_1d, "chg": brent_5d},
+            "btc": {"val": btc, "chg_1d": btc_1d, "chg": btc_5d},
+            "vix": {"val": vix, "chg_1d": vix_1d, "chg": vix_5d},
             "vix_ratio": {"val": vix_ratio}
         },
         "charts": {
@@ -314,7 +345,7 @@ def main():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json with GEX profile bins:", len(opt.get("gex_profile", [])))
+    print("Successfully updated data.json (daily+weekly) with GEX bins:", len(opt.get("gex_profile", [])))
 
 if __name__ == "__main__":
     main()
