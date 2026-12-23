@@ -6,6 +6,7 @@
   <title>私人宏观与大咖雷达终端</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #F8F9FA; --card: #FFFFFF; --navy: #0F172A;
@@ -47,6 +48,7 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
       gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
     }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-block; background: var(--navy); color: #fff; font-size: 12px;
       font-weight: 600; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
@@ -54,9 +56,10 @@
     h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { color: var(--slate); font-size: 13px; margin-top: 4px; }
     button.action-btn {
-      background: var(--navy); color: #fff; border: none; padding: 10px 18px;
-      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background: var(--navy); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
     }
+    button.action-btn.secondary { background: var(--blue); }
     button.action-btn:hover { opacity: 0.9; }
 
     .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 16px; }
@@ -138,6 +141,7 @@
     .badge.red { background: #FEF2F2; color: var(--red); }
     .badge.green { background: #F0FDF4; color: var(--green); }
     .badge.blue { background: #EFF6FF; color: var(--blue); }
+    .badge.amber { background: #FFFBEB; color: #B45309; }
 
     .chart-box { margin-top: 24px; }
     .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
@@ -164,13 +168,33 @@
     .radar-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
     .r-card {
       background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
       text-decoration: none; color: inherit; transition: all 0.15s;
     }
     .r-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.06); }
-    .r-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate); gap: 8px; }
+    .r-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate); gap: 6px; flex-wrap: wrap; }
+    .r-badges { display: flex; gap: 6px; align-items: center; }
     .r-title { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.45; }
+    .r-title-en { font-size: 12px; color: var(--slate); margin-top: 4px; line-height: 1.4; }
     .r-foot { font-size: 12px; color: var(--blue); font-weight: 600; }
+
+    /* 隐藏的晨报分享卡画布（专为手机转发设计） */
+    #shareCardWrap { position: fixed; left: -9999px; top: 0; width: 420px; }
+    .share-card {
+      width: 420px; background: #FFFFFF; border-radius: 16px; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif;
+      color: #0F172A; border: 1px solid #E2E8F0;
+    }
+    .sc-head { background: #0F172A; color: #FFFFFF; padding: 20px 22px; }
+    .sc-kicker { font-size: 11px; letter-spacing: 0.08em; color: #94A3B8; text-transform: uppercase; font-weight: 700; }
+    .sc-title { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .sc-date { font-size: 12px; color: #CBD5E1; margin-top: 4px; }
+    .sc-body { padding: 18px 22px; }
+    .sc-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #E2E8F0; font-size: 13px; }
+    .sc-row:last-child { border-bottom: none; }
+    .sc-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+    .sc-box-title { font-size: 12px; font-weight: 800; color: #1D4ED8; margin-bottom: 6px; }
+    .sc-foot { background: #F1F5F9; padding: 12px 22px; font-size: 11px; color: #64748B; display: flex; justify-content: space-between; }
 
     footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--slate); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .toast {
@@ -200,7 +224,10 @@
         <h1>Macro & Microstructure Terminal</h1>
         <div class="sub" id="updatedAt">正在加载最新云端数据...</div>
       </div>
-      <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 复制数据包（手动精聊）</button>
+      <div class="header-actions">
+        <button class="action-btn secondary" onclick="generateShareCard()">📸 生成晨报分享图</button>
+        <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 复制数据包</button>
+      </div>
     </header>
 
     <div class="top-grid">
@@ -283,7 +310,7 @@
       <div class="md-body" id="radarReportBody">尚未生成 AI 提炼：请先在 GitHub Actions 中点击 Run workflow 触发首次生成。</div>
     </div>
 
-    <div class="section-title"><span>原始动态追踪（点击卡片直达原文）</span></div>
+    <div class="section-title"><span>原始动态追踪（已自动译为中文并附标签，点击直达原文）</span></div>
     <div class="filter-row" id="radarFilters"></div>
     <div class="radar-list" id="radarList"></div>
   </div>
@@ -292,6 +319,11 @@
     <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
     <div>数据来源：FRED API / Yahoo Finance 期权链 / Google News RSS（美股尾盘自动更新）</div>
   </footer>
+</div>
+
+<!-- 离屏渲染的晨报分享卡 -->
+<div id="shareCardWrap">
+  <div class="share-card" id="shareCard"></div>
 </div>
 
 <div class="toast" id="toast">已复制到剪贴板！</div>
@@ -377,56 +409,110 @@ function renderReportContent() {
   }
 }
 
-function renderPlaybook(d) {
+function getPlaybookInfo(d) {
   const m = d.metrics;
   const s = m.spx || {};
   const flip = s.gamma_flip || s.gamma_flip_proxy;
-
   const rl1 = Boolean(s.neg_gamma);
   const rl2 = (m.vix_ratio && m.vix_ratio.val > 1.0);
   const rl3 = (m.hy_oas && m.hy_oas.val > 4.0);
   const rl4 = (m.us10y && m.us10y.val >= 5.0);
   const hitCount = [rl1, rl2, rl3, rl4].filter(Boolean).length;
-
   const macroTight = (d.thermometer >= 6.0) || (m.hy_oas && m.hy_oas.val > 3.5) || (m.tips10y && m.tips10y.val > 2.1);
   const microFragile = rl1 || rl2;
 
-  const card = document.getElementById('playbookCard');
-  const titleEl = document.getElementById('playbookTitle');
-  const descEl = document.getElementById('playbookDesc');
-  const sumEl = document.getElementById('redlineSummary');
-
-  card.className = 'playbook-card';
+  let cls = 'safe', title = '', desc = '';
   if (!microFragile && !macroTight) {
-    card.classList.add('safe');
-    titleEl.innerText = '🟢 象限一：正 Gamma + 宏观宽松（顺风慢牛期）';
-    descEl.innerText = '操作剧本：流动性与期权结构形成共振支撑，保持多头底仓，回踩均线或 Put Wall 附近可顺势布局，无需过度支付对冲成本。';
+    cls = 'safe';
+    title = '🟢 象限一：正 Gamma + 宏观宽松（顺风慢牛期）';
+    desc = '流动性与期权结构形成共振支撑，保持多头底仓，回踩均线或 Put Wall 附近可顺势布局。';
   } else if (!microFragile && macroTight) {
-    card.classList.add('warn');
-    titleEl.innerText = '🟡 象限二：正 Gamma + 宏观高压（高压磨盘 / 喘息窗口）';
-    descEl.innerText = '操作剧本：盘面受做市商护盘表面平静，但高利率/信用利差暗流涌动。纪律：忌在 Call Wall 附近追高，趁正 Gamma 压低 VIX 时低成本买入 Put 保护；严盯翻转点。';
+    cls = 'warn';
+    title = '🟡 象限二：正 Gamma + 宏观高压（高压磨盘 / 喘息窗口）';
+    desc = '盘面受做市商护盘表面平静，但高利率/信用利差暗流涌动。忌在 Call Wall 追高，可趁低波动买 Put 保护；严盯翻转点。';
   } else if (microFragile && !macroTight) {
-    card.classList.add('warn');
-    titleEl.innerText = '🟠 象限三：负 Gamma + 宏观平稳（情绪洗盘 / 高波震荡）';
-    descEl.innerText = '操作剧本：宏观底色未坏但期权结构失稳，盘中易现急跌急拉。纪律：严控杠杆，切忌追涨杀跌，等待 VIX 倒挂见顶或指数重新站回翻转点上方再动手。';
+    cls = 'warn';
+    title = '🟠 象限三：负 Gamma + 宏观平稳（情绪洗盘 / 高波震荡）';
+    desc = '宏观底色未坏但期权结构失稳，盘中易现急跌急拉。严控杠杆，等待 VIX 倒挂见顶或重回翻转点上方。';
   } else {
-    card.classList.add('danger');
-    titleEl.innerText = '🔴 象限四：负 Gamma + 宏观紧缩（流动性抽干 / 最高警戒）';
-    descEl.innerText = '操作剧本：股债双杀与做市商顺势助跌共振，流动性极度脆弱。纪律：果断降仓、保留现金与对冲头寸，在翻转点有效收复前保持绝对克制，绝不盲目接飞刀。';
+    cls = 'danger';
+    title = '🔴 象限四：负 Gamma + 宏观紧缩（流动性抽干 / 最高警戒）';
+    desc = '股债双杀与做市商助跌共振，流动性脆弱。果断降仓保留现金与对冲，绝不盲目接飞刀。';
   }
+  return { cls, title, desc, hitCount, flip, rl1, rl2, rl3, rl4 };
+}
 
-  sumEl.className = hitCount > 0 ? 'badge red' : 'badge green';
-  sumEl.innerText = hitCount > 0 ? `🚨 触发 ${hitCount} 条变盘红线` : '✅ 4 条红线全部安全';
+function renderPlaybook(d) {
+  const m = d.metrics;
+  const info = getPlaybookInfo(d);
+  const card = document.getElementById('playbookCard');
+  card.className = 'playbook-card ' + info.cls;
+  document.getElementById('playbookTitle').innerText = info.title;
+  document.getElementById('playbookDesc').innerText = '操作剧本：' + info.desc;
+
+  const sumEl = document.getElementById('redlineSummary');
+  sumEl.className = info.hitCount > 0 ? 'badge red' : 'badge green';
+  sumEl.innerText = info.hitCount > 0 ? `🚨 触发 ${info.hitCount} 条变盘红线` : '✅ 4 条红线全部安全';
 
   const items = [
-    { hit: rl1, text: rl1 ? `SPX 破翻转点 (${flip})` : `SPX 守住翻转点 (${fmt(flip)})` },
-    { hit: rl2, text: rl2 ? `VIX 倒挂 (${m.vix_ratio.val})` : `VIX 结构正常 (${fmt(m.vix_ratio.val)})` },
-    { hit: rl3, text: rl3 ? `HY OAS 警戒 (${m.hy_oas.val}%)` : `HY OAS < 4.0% (${fmt(m.hy_oas.val, '%')})` },
-    { hit: rl4, text: rl4 ? `10Y 美债破 5% (${m.us10y.val}%)` : `10Y 美债 < 5.0% (${fmt(m.us10y.val, '%')})` }
+    { hit: info.rl1, text: info.rl1 ? `SPX 破翻转点 (${info.flip})` : `SPX 守住翻转点 (${fmt(info.flip)})` },
+    { hit: info.rl2, text: info.rl2 ? `VIX 倒挂 (${m.vix_ratio.val})` : `VIX 结构正常 (${fmt(m.vix_ratio.val)})` },
+    { hit: info.rl3, text: info.rl3 ? `HY OAS 警戒 (${m.hy_oas.val}%)` : `HY OAS < 4.0% (${fmt(m.hy_oas.val, '%')})` },
+    { hit: info.rl4, text: info.rl4 ? `10Y 美债破 5% (${m.us10y.val}%)` : `10Y 美债 < 5.0% (${fmt(m.us10y.val, '%')})` }
   ];
   document.getElementById('redlineRow').innerHTML = items.map(it =>
     `<span class="rl-pill ${it.hit ? 'hit' : 'ok'}">${it.hit ? '🔴' : '🟢'} ${it.text}</span>`
   ).join('');
+}
+
+async function generateShareCard() {
+  if (!globalData) return;
+  showToast('正在排版生成高清晨报图...');
+  const d = globalData, m = d.metrics, s = m.spx || {};
+  const info = getPlaybookInfo(d);
+  const usdcnh = m.usdcnh || {}, kweb = m.kweb || {};
+  const wallText = (s.put_wall && s.call_wall) ? `${s.put_wall} / ${s.call_wall}` : '待尾盘刷新';
+
+  const cardEl = document.getElementById('shareCard');
+  cardEl.innerHTML = `
+    <div class="sc-head">
+      <div class="sc-kicker">MACRO & MICROSTRUCTURE BRIEF</div>
+      <div class="sc-title">全球宏观与期权微观晨报</div>
+      <div class="sc-date">数据同步：${d.updated_at} ｜ 距 OpEx：${d.opex.days} 天</div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-row">
+        <span style="color:#64748B;font-weight:700;">宏观与微观风险温度计</span>
+        <span style="font-size:20px;font-weight:800;color:${d.thermometer >= 7 ? '#DC2626' : (d.thermometer >= 4.5 ? '#D97706' : '#16A34A')};">${d.thermometer.toFixed(1)} / 10</span>
+      </div>
+      <div class="sc-box">
+        <div class="sc-box-title">${info.title}</div>
+        <div style="font-size:12.5px;color:#334155;line-height:1.6;">${info.desc}</div>
+      </div>
+      <div class="sc-row"><span>SPX 现价 / 翻转点</span><strong>${fmt(s.val)} / ${fmt(info.flip)}</strong></div>
+      <div class="sc-row"><span>SPX 期权多空墙 (Put/Call)</span><strong>${wallText}</strong></div>
+      <div class="sc-row"><span>10Y 美债 / HY OAS 利差</span><strong>${fmt(m.us10y.val, '%')} / ${fmt(m.hy_oas.val, '%')}</strong></div>
+      <div class="sc-row"><span>VIX 现货 / 期限结构比</span><strong>${fmt(m.vix.val)} / ${fmt(m.vix_ratio.val)}</strong></div>
+      <div class="sc-row"><span>离岸人民币 (USD/CNH)</span><strong>${fmt(usdcnh.val)} (${fmtChg(usdcnh.chg_1d)})</strong></div>
+      <div class="sc-row"><span>中概互联 (KWEB) / 纳指 (NDX)</span><strong>$${fmt(kweb.val)} (${fmtChg(kweb.chg_1d)}) / ${fmtChg(m.ndx.chg_1d)}</strong></div>
+      <div class="sc-row"><span>黄金 / 比特币 (BTC)</span><strong>$${fmt(m.gold.val)} / $${fmt(m.btc.val)}</strong></div>
+    </div>
+    <div class="sc-foot">
+      <span>私人宏观与期权终端</span>
+      <span>${info.hitCount > 0 ? '🚨 触发 ' + info.hitCount + ' 条红线' : '✅ 4 条红线全部安全'}</span>
+    </div>
+  `;
+
+  try {
+    const canvas = await html2canvas(cardEl, { scale: 2, backgroundColor: '#FFFFFF' });
+    const link = document.createElement('a');
+    link.download = `macro-brief-${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('✅ 晨报分享图已生成并开始下载！');
+  } catch (e) {
+    showToast('生成图片失败，请刷新页面重试。');
+  }
 }
 
 function renderOptionsInsight() {
@@ -677,18 +763,27 @@ function renderRadar(r) {
     return;
   }
 
-  document.getElementById('radarList').innerHTML = items.map(it => `
-    <a class="r-card" href="${it.link}" target="_blank" rel="noopener">
-      <div>
-        <div class="r-meta">
-          <span class="badge blue">${it.groupName}</span>
-          <span>${it.source} · ${it.date}</span>
+  document.getElementById('radarList').innerHTML = items.map(it => {
+    const tagBadge = it.tag ? `<span class="badge amber">${it.tag}</span>` : '';
+    const mainTitle = it.title_zh ? it.title_zh : it.title;
+    const subTitle = it.title_zh ? `<div class="r-title-en">${it.title}</div>` : '';
+    return `
+      <a class="r-card" href="${it.link}" target="_blank" rel="noopener">
+        <div>
+          <div class="r-meta">
+            <div class="r-badges">
+              <span class="badge blue">${it.groupName}</span>
+              ${tagBadge}
+            </div>
+            <span>${it.source} · ${it.date}</span>
+          </div>
+          <div class="r-title" style="margin-top:10px;">${mainTitle}</div>
+          ${subTitle}
         </div>
-        <div class="r-title" style="margin-top:10px;">${it.title}</div>
-      </div>
-      <div class="r-foot">阅读原文 / 访谈报道 →</div>
-    </a>
-  `).join('');
+        <div class="r-foot">阅读原文 / 访谈报道 →</div>
+      </a>
+    `;
+  }).join('');
 }
 
 function setRadarFilter(id) {
@@ -716,7 +811,7 @@ function copyRadarPrompt() {
   let lines = ['请帮我深度解读以下大咖与 CEO 动态：\n'];
   radarData.groups.forEach(g => {
     lines.push(`【${g.name}】`);
-    g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title} (${it.source}, ${it.date})`));
+    g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title_zh || it.title} (${it.source}, ${it.date})`));
   });
   navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！'));
 }
