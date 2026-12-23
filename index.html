@@ -79,7 +79,6 @@
     .up { color: var(--green); font-weight: 700; }
     .down { color: var(--red); font-weight: 700; }
 
-    /* 新增：四象限剧本与红线指示灯卡片 */
     .playbook-card {
       margin-bottom: 24px; padding: 16px 20px; border-radius: 12px;
       background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--blue);
@@ -230,7 +229,6 @@
       </div>
     </div>
 
-    <!-- 新增：宏观-微观四象限剧本 & 4 条红线指示灯 -->
     <div class="playbook-card" id="playbookCard">
       <div class="playbook-head">
         <div class="playbook-title" id="playbookTitle">🧭 当前市场象限与交易纪律：计算中...</div>
@@ -292,7 +290,7 @@
 
   <footer>
     <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
-    <div>数据来源：FRED API / Yahoo Finance 期权链 / Google News RSS（每日美股收盘后自动更新）</div>
+    <div>数据来源：FRED API / Yahoo Finance 期权链 / Google News RSS（美股尾盘自动更新）</div>
   </footer>
 </div>
 
@@ -375,7 +373,7 @@ function renderReportContent() {
     document.getElementById('reportMeta').innerText = `日报更新：${reportsData.daily_updated_at || '--'}`;
   } else {
     document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.weekly_flow_show || '暂无周报');
-    document.getElementById('reportMeta').innerText = `周报更新：${reportsData.weekly_updated_at || '--'}（每周五收盘后自动刷新）`;
+    document.getElementById('reportMeta').innerText = `周报更新：${reportsData.weekly_updated_at || '--'}（每周五尾盘后自动刷新）`;
   }
 }
 
@@ -384,7 +382,6 @@ function renderPlaybook(d) {
   const s = m.spx || {};
   const flip = s.gamma_flip || s.gamma_flip_proxy;
 
-  // 4 条硬核红线判定
   const rl1 = Boolean(s.neg_gamma);
   const rl2 = (m.vix_ratio && m.vix_ratio.val > 1.0);
   const rl3 = (m.hy_oas && m.hy_oas.val > 4.0);
@@ -501,7 +498,10 @@ function renderOptionsInsight() {
 function renderMacro(d) {
   const isDaily = currentPeriod === 'daily';
   const pLabel = isDaily ? '日' : '周';
-  const getC = (obj) => isDaily ? (obj.chg_1d !== undefined ? obj.chg_1d : obj.chg) : obj.chg;
+  const getC = (obj) => {
+    if (!obj) return null;
+    return isDaily ? (obj.chg_1d !== undefined ? obj.chg_1d : obj.chg) : obj.chg;
+  };
 
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
   const t = d.thermometer;
@@ -520,7 +520,7 @@ function renderMacro(d) {
   document.getElementById('scoresTitle').innerText = isDaily ? '今日资产龙虎榜 (Daily Scores)' : '本周资产龙虎榜 (Weekly Scores)';
   document.getElementById('topLabel').innerText = isDaily ? '▲ 今日最强 TOP 3' : '▲ 本周最强 TOP 3';
   document.getElementById('bottomLabel').innerText = isDaily ? '▼ 今日最弱 BOTTOM 3' : '▼ 本周最弱 BOTTOM 3';
-  document.getElementById('metricsTitle').innerText = isDaily ? '核心雷达指标（当前显示：1 日变动）' : '核心雷达指标（当前显示：5 日周变动）';
+  document.getElementById('metricsTitle').innerText = isDaily ? '核心雷达指标（当前显示：1 日变动｜含跨境桥梁）' : '核心雷达指标（当前显示：5 日周变动｜含跨境桥梁）';
 
   const scoresObj = (isDaily && d.scores_daily) ? d.scores_daily : (d.scores_weekly || d.scores_on_the_doors || {});
   const renderRows = (arr) => arr.map(a =>
@@ -536,6 +536,10 @@ function renderMacro(d) {
     : '';
   const wallVal = (m.spx.call_wall && m.spx.put_wall) ? `${m.spx.put_wall} / ${m.spx.call_wall}` : '--';
 
+  const usdcnh = m.usdcnh || {};
+  const kweb = m.kweb || {};
+  const kwebNdx = m.kweb_ndx || {};
+
   const cards = [
     { key: 'hy_oas', label: '美国高收益债利差 (HY OAS)', val: fmt(m.hy_oas.val, '%'), sub: `${pLabel}变动 ${fmtChg(getC(m.hy_oas), ' pct')}`, alert: m.hy_oas.val > 3.5 ? '警戒走阔' : '正常', cls: m.hy_oas.val > 3.5 ? 'red' : 'green', color: '#DC2626' },
     { key: 'tips10y', label: '10Y TIPS 实际收益率', val: fmt(m.tips10y.val, '%'), sub: `${pLabel}变动 ${fmtChg(getC(m.tips10y), ' pct')}`, alert: m.tips10y.val > 2.0 ? '高利率压制' : '中性', cls: m.tips10y.val > 2.0 ? 'red' : 'blue', color: '#1D4ED8' },
@@ -545,6 +549,9 @@ function renderMacro(d) {
     { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图与解读`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'vix_ratio', label: 'VIX 期限结构 (VIX/VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)} (${pLabel}${fmtChg(getC(m.vix))})`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green', color: '#DC2626' },
     { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: `${pLabel} ${fmtChg(getC(m.ndx))}`, cls: getC(m.ndx) >= 0 ? 'green' : 'red', color: '#1D4ED8' },
+    { key: 'usdcnh', label: '离岸人民币 (USD/CNH)', val: fmt(usdcnh.val), sub: `${pLabel}变动：${fmtChg(getC(usdcnh))}`, alert: '跨境汇率锚', cls: getC(usdcnh) > 0 ? 'red' : 'green', color: '#DC2626' },
+    { key: 'kweb', label: '中概互联 (KWEB)', val: '$' + fmt(kweb.val), sub: `${pLabel}变动：${fmtChg(getC(kweb))}`, alert: `${pLabel} ${fmtChg(getC(kweb))}`, cls: getC(kweb) >= 0 ? 'green' : 'red', color: '#16A34A' },
+    { key: 'kweb_ndx', label: '中概/纳指强弱比 (KWEB/NDX)', val: fmt(kwebNdx.val), sub: `比值上升=外资回流中概 ｜ ${pLabel}${fmtChg(getC(kwebNdx))}`, alert: getC(kwebNdx) >= 0 ? '中概占优' : '美股占优', cls: getC(kwebNdx) >= 0 ? 'green' : 'blue', color: '#16A34A' },
     { key: 'dxy', label: '美元指数 (DXY)', val: fmt(m.dxy.val), sub: `${pLabel}变动：${fmtChg(getC(m.dxy))}`, alert: '流动性尺子', cls: 'blue', color: '#1D4ED8' },
     { key: 'gold', label: '现货黄金 (Gold)', val: '$' + fmt(m.gold.val), sub: `${pLabel}变动：${fmtChg(getC(m.gold))}`, alert: '货币试金石', cls: 'blue', color: '#D97706' },
     { key: 'brent', label: '布伦特原油 (Brent)', val: '$' + fmt(m.brent.val), sub: `${pLabel}变动：${fmtChg(getC(m.brent))}`, alert: '地缘通胀阀', cls: 'blue', color: '#DC2626' },
@@ -587,7 +594,7 @@ function selectChart(key, title, color, el) {
       : ' ｜ ✅ 真实期权链 IV';
     document.getElementById('chartSub').innerText = profile.length
       ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
-      : '尚未抓取 GEX 分布数据：请先在 GitHub Actions 中点击 Run workflow 运行一次。';    
+      : '尚未抓取 GEX 分布数据：将在美股尾盘自动抓取出图。';
 
     chartInstance = new Chart(ctx, {
       type: 'bar',
@@ -615,7 +622,7 @@ function selectChart(key, title, color, el) {
     label: title,
     data: series.map(p => p.value),
     borderColor: color,
-    backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)'),
+    backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#16A34A' ? 'rgba(22,163,74,0.07)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)')),
     borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
   }];
 
@@ -694,11 +701,13 @@ function copyFlowShowPrompt() {
   const d = globalData, m = d.metrics;
   const flip = m.spx.gamma_flip ? `真实翻转点 ${m.spx.gamma_flip}` : `20D近似 ${m.spx.gamma_flip_proxy}`;
   const modeStr = currentPeriod === 'daily' ? '【今日隔夜复盘】' : '【本周深度周报】';
+  const usdcnh = m.usdcnh || {}, kweb = m.kweb || {}, kn = m.kweb_ndx || {};
   const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识风格，结合以下最新数据为我做${modeStr}深度点评：
 - 数据时间：${d.updated_at}｜温度计：${d.thermometer}/10｜距 OpEx：${d.opex.days}天 (${d.opex.date})
 - 信用与利率：HY OAS ${m.hy_oas.val}% (日 ${m.hy_oas.chg_1d} / 周 ${m.hy_oas.chg})｜10Y 美债 ${m.us10y.val}% (日 ${m.us10y.chg_1d} / 周 ${m.us10y.chg})｜10Y TIPS ${m.tips10y.val}%｜盈亏平衡通胀 ${m.be10y.val}%｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
 - 期权微观结构：SPX ${m.spx.val} (日 ${m.spx.chg_1d}% / 周 ${m.spx.chg}%)，${flip}，净GEX ${m.spx.net_gex_100m}亿美元，Put Wall ${m.spx.put_wall} / Call Wall ${m.spx.call_wall}，P/C OI ${m.spx.pc_oi_ratio}，处于${m.spx.neg_gamma ? '负Gamma高波区' : '正Gamma稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
-- 风险资产与大宗：NDX ${m.ndx.val} (日 ${m.ndx.chg_1d}% / 周 ${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜DXY ${m.dxy.val}｜黄金 $${m.gold.val} (日 ${m.gold.chg_1d}% / 周 ${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (日 ${m.brent.chg_1d}% / 周 ${m.brent.chg}%)｜BTC $${m.btc.val} (日 ${m.btc.chg_1d}% / 周 ${m.btc.chg}%)`;
+- 风险资产与大宗：NDX ${m.ndx.val} (日 ${m.ndx.chg_1d}% / 周 ${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜DXY ${m.dxy.val}｜黄金 $${m.gold.val} (日 ${m.gold.chg_1d}% / 周 ${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (日 ${m.brent.chg_1d}% / 周 ${m.brent.chg}%)｜BTC $${m.btc.val} (日 ${m.btc.chg_1d}% / 周 ${m.btc.chg}%)
+- 跨境与中国资产：离岸人民币 USD/CNH ${usdcnh.val} (日 ${usdcnh.chg_1d}% / 周 ${usdcnh.chg}%)｜中概互联 KWEB $${kweb.val} (日 ${kweb.chg_1d}% / 周 ${kweb.chg}%)｜KWEB/NDX 强弱比 ${kn.val} (周 ${kn.chg}%)`;
   navigator.clipboard.writeText(prompt).then(() => showToast(`已复制${modeStr}完整数据包！`));
 }
 
