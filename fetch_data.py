@@ -88,7 +88,7 @@ def bs_gamma(S, K, T, r, sigma):
     nd1 = math.exp(-0.5 * d1 * d1) / math.sqrt(2.0 * math.pi)
     return nd1 / (S * sigma * sqrt_t)
 
-def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
+def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045,vix_iv=0.18):
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -110,6 +110,8 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
             return None
 
         contracts = []
+        real_iv_cnt = 0
+        fallback_iv_cnt = 0
         total_call_oi = 0.0
         total_put_oi = 0.0
         call_gex_by_strike = {}
@@ -127,9 +129,17 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
                 if df is None or df.empty:
                     continue
                 for _, row in df.iterrows():
-                    K = row.get("strike")
-                    oi = row.get("openInterest")
-                    iv = row.get("impliedVolatility")
+                    if pd.isna(K) or pd.isna(oi):
+                        continue
+                    K, oi = float(K), float(oi)
+                    if oi <= 0 or K < low_k or K > high_k:
+                        continue
+                    if not pd.isna(iv) and 0.02 <= float(iv) <= 3.0:
+                        iv = float(iv)
+                        real_iv_cnt += 1
+                    else:
+                        iv = vix_iv
+                        fallback_iv_cnt += 1
                     if pd.isna(K) or pd.isna(oi) or pd.isna(iv):
                         continue
                     K, oi, iv = float(K), float(oi), float(iv)
@@ -208,6 +218,7 @@ def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045):
             "put_wall": int(put_wall_spx) if put_wall_spx else None,
             "pc_oi_ratio": pc_oi_ratio,
             "gex_profile": gex_profile
+            "is_vix_fallback": fallback_iv_cnt > real_iv_cnt
         }
     except Exception as e:
         print(f"Options microstructure error: {e}")
@@ -247,8 +258,9 @@ def main():
 
     # 期权微观结构抓取 + 防清空保护
     rf = (us10y / 100.0) if us10y else 0.045
-    opt = get_spy_options_microstructure(spx, risk_free_rate=rf)
-    if not opt or not opt.get("gex_profile"):
+    vix_iv = (vix / 100.0) if vix else 0.18
+    opt = get_spy_options_microstructure(spx, risk_free_rate=rf, vix_iv=vix_iv)
+        if not opt or not opt.get("gex_profile"):
         old_spx = old_data.get("metrics", {}).get("spx", {})
         old_prof = old_data.get("charts", {}).get("gex_profile", [])
         if old_prof:
@@ -321,6 +333,7 @@ def main():
                 "call_wall": opt.get("call_wall"),
                 "put_wall": opt.get("put_wall"),
                 "pc_oi_ratio": opt.get("pc_oi_ratio"),
+                "is_vix_fallback": opt.get("is_vix_fallback", False),
                 "neg_gamma": in_neg_gamma
             },
             "gold": {"val": gold, "chg_1d": gold_1d, "chg": gold_5d},
