@@ -6,6 +6,9 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+MODEL = "gemini-3.5-flash-lite"
+
 GROUPS = [
     {
         "id": "macro",
@@ -67,6 +70,8 @@ def fetch_rss(query, max_items=10):
                 date_str = pub_date[:16] if pub_date else ""
                 items.append({
                     "title": title.strip(),
+                    "title_zh": "",
+                    "tag": "",
                     "link": link.strip(),
                     "source": source.strip(),
                     "date": date_str
@@ -77,6 +82,55 @@ def fetch_rss(query, max_items=10):
             print(f"RSS error (attempt {attempt + 1}): {e}")
             time.sleep(3)
     return items
+
+def enrich_titles_with_gemini(groups):
+    """一次性批量将英文标题译为精炼中文，并打上 2-4 字二级市场标签"""
+    if not GEMINI_API_KEY:
+        return
+    all_items = []
+    for g in groups:
+        for it in g["items"]:
+            all_items.append(it)
+    if not all_items:
+        return
+
+    lines = [f"{idx}. {it['title']}" for idx, it in enumerate(all_items)]
+    prompt = (
+        "你是二级市场投研编辑。请将以下英文财经新闻标题逐条翻译成精炼、地道的中文标题，"
+        "并为每条打一个 2-4 字的投研标签（例如：利多算力、AI基建、偏鹰预警、提示滞胀、并购动向、财报指引、宏观中性）。\n"
+        "请严格返回 JSON 数组，格式为：[{\"id\": 0, \"zh\": \"中文标题\", \"tag\": \"标签\"}]\n\n"
+        + "\n".join(lines)
+    )
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+    headers = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY}
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": 4096,
+            "responseMimeType": "application/json"
+        }
+    }
+
+    for attempt in range(1, 3):
+        try:
+            r = requests.post(url, headers=headers, json=payload, timeout=60)
+            if r.status_code == 200:
+                text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                parsed = json.loads(text)
+                for row in parsed:
+                    idx = row.get("id")
+                    if isinstance(idx, int) and 0 <= idx < len(all_items):
+                        all_items[idx]["title_zh"] = str(row.get("zh", "")).strip()
+                        all_items[idx]["tag"] = str(row.get("tag", "")).strip()
+                print(f"Enriched {len(parsed)} radar titles with Chinese translation & tags.")
+                return
+            elif r.status_code in (429, 500, 503):
+                time.sleep(8 * attempt)
+        except Exception as e:
+            print(f"Title translation error (attempt {attempt}): {e}")
+            time.sleep(5)
 
 def main():
     result = {
@@ -93,7 +147,6 @@ def main():
                 if key not in seen:
                     seen.add(key)
                     merged.append(it)
-            # 每次请求间隔 2 秒，避免触发 Google News 限流
             time.sleep(2)
         total_count += len(merged[:12])
         result["groups"].append({
@@ -102,10 +155,11 @@ def main():
             "items": merged[:12]
         })
 
-    # 归零保护：如果本次一条都没抓到，且本地已有旧文件，则保留旧数据不覆盖
     if total_count == 0 and os.path.exists("radar.json"):
         print("Warning: 0 radar items fetched. Keeping existing radar.json.")
         return
+
+    enrich_titles_with_gemini(result["groups"])
 
     with open("radar.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
