@@ -10,7 +10,7 @@
     :root {
       --bg: #F8F9FA; --card: #FFFFFF; --navy: #0F172A;
       --blue: #1D4ED8; --red: #DC2626; --green: #16A34A;
-      --slate: #64748B; --border: #E2E8F0;
+      --amber: #D97706; --slate: #64748B; --border: #E2E8F0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -31,7 +31,6 @@
     .nav-btn:hover { border-color: #94A3B8; color: var(--navy); }
     .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    /* 日度 / 周度全局切换开关 */
     .period-switch {
       display: inline-flex; background: #E2E8F0; padding: 4px; border-radius: 10px; gap: 4px;
     }
@@ -60,7 +59,7 @@
     }
     button.action-btn:hover { opacity: 0.9; }
 
-    .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 24px; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 768px) { .top-grid { grid-template-columns: 1fr; } }
 
     .card {
@@ -79,6 +78,25 @@
     .score-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #F1F5F9; }
     .up { color: var(--green); font-weight: 700; }
     .down { color: var(--red); font-weight: 700; }
+
+    /* 新增：四象限剧本与红线指示灯卡片 */
+    .playbook-card {
+      margin-bottom: 24px; padding: 16px 20px; border-radius: 12px;
+      background: #fff; border: 1px solid var(--border); border-left: 5px solid var(--blue);
+    }
+    .playbook-card.danger { border-left-color: var(--red); background: #FFFDFD; }
+    .playbook-card.warn { border-left-color: var(--amber); }
+    .playbook-card.safe { border-left-color: var(--green); }
+    .playbook-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .playbook-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .playbook-desc { font-size: 13.5px; color: #334155; margin-bottom: 12px; }
+    .redline-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rl-pill {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .rl-pill.ok { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+    .rl-pill.hit { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 
     .ai-box { margin-bottom: 24px; }
     .ai-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
@@ -212,6 +230,16 @@
       </div>
     </div>
 
+    <!-- 新增：宏观-微观四象限剧本 & 4 条红线指示灯 -->
+    <div class="playbook-card" id="playbookCard">
+      <div class="playbook-head">
+        <div class="playbook-title" id="playbookTitle">🧭 当前市场象限与交易纪律：计算中...</div>
+        <span class="badge blue" id="redlineSummary">红线扫描中</span>
+      </div>
+      <div class="playbook-desc" id="playbookDesc">正在结合宏观流动性与期权微观结构生成操作剧本...</div>
+      <div class="redline-row" id="redlineRow"></div>
+    </div>
+
     <div class="card accent-navy ai-box">
       <div class="ai-header">
         <div class="ai-tabs">
@@ -277,7 +305,6 @@ let reportsData = null;
 let currentRadarFilter = 'all';
 let chartInstance = null;
 let currentChartKey = 'hy_oas';
-// 周六、周日默认展示周度复盘；周一至周五默认展示今日复盘
 const dayOfWeek = new Date().getDay();
 let currentPeriod = (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekly' : 'daily';
 
@@ -350,6 +377,59 @@ function renderReportContent() {
     document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.weekly_flow_show || '暂无周报');
     document.getElementById('reportMeta').innerText = `周报更新：${reportsData.weekly_updated_at || '--'}（每周五收盘后自动刷新）`;
   }
+}
+
+function renderPlaybook(d) {
+  const m = d.metrics;
+  const s = m.spx || {};
+  const flip = s.gamma_flip || s.gamma_flip_proxy;
+
+  // 4 条硬核红线判定
+  const rl1 = Boolean(s.neg_gamma);
+  const rl2 = (m.vix_ratio && m.vix_ratio.val > 1.0);
+  const rl3 = (m.hy_oas && m.hy_oas.val > 4.0);
+  const rl4 = (m.us10y && m.us10y.val >= 5.0);
+  const hitCount = [rl1, rl2, rl3, rl4].filter(Boolean).length;
+
+  const macroTight = (d.thermometer >= 6.0) || (m.hy_oas && m.hy_oas.val > 3.5) || (m.tips10y && m.tips10y.val > 2.1);
+  const microFragile = rl1 || rl2;
+
+  const card = document.getElementById('playbookCard');
+  const titleEl = document.getElementById('playbookTitle');
+  const descEl = document.getElementById('playbookDesc');
+  const sumEl = document.getElementById('redlineSummary');
+
+  card.className = 'playbook-card';
+  if (!microFragile && !macroTight) {
+    card.classList.add('safe');
+    titleEl.innerText = '🟢 象限一：正 Gamma + 宏观宽松（顺风慢牛期）';
+    descEl.innerText = '操作剧本：流动性与期权结构形成共振支撑，保持多头底仓，回踩均线或 Put Wall 附近可顺势布局，无需过度支付对冲成本。';
+  } else if (!microFragile && macroTight) {
+    card.classList.add('warn');
+    titleEl.innerText = '🟡 象限二：正 Gamma + 宏观高压（高压磨盘 / 喘息窗口）';
+    descEl.innerText = '操作剧本：盘面受做市商护盘表面平静，但高利率/信用利差暗流涌动。纪律：忌在 Call Wall 附近追高，趁正 Gamma 压低 VIX 时低成本买入 Put 保护；严盯翻转点。';
+  } else if (microFragile && !macroTight) {
+    card.classList.add('warn');
+    titleEl.innerText = '🟠 象限三：负 Gamma + 宏观平稳（情绪洗盘 / 高波震荡）';
+    descEl.innerText = '操作剧本：宏观底色未坏但期权结构失稳，盘中易现急跌急拉。纪律：严控杠杆，切忌追涨杀跌，等待 VIX 倒挂见顶或指数重新站回翻转点上方再动手。';
+  } else {
+    card.classList.add('danger');
+    titleEl.innerText = '🔴 象限四：负 Gamma + 宏观紧缩（流动性抽干 / 最高警戒）';
+    descEl.innerText = '操作剧本：股债双杀与做市商顺势助跌共振，流动性极度脆弱。纪律：果断降仓、保留现金与对冲头寸，在翻转点有效收复前保持绝对克制，绝不盲目接飞刀。';
+  }
+
+  sumEl.className = hitCount > 0 ? 'badge red' : 'badge green';
+  sumEl.innerText = hitCount > 0 ? `🚨 触发 ${hitCount} 条变盘红线` : '✅ 4 条红线全部安全';
+
+  const items = [
+    { hit: rl1, text: rl1 ? `SPX 破翻转点 (${flip})` : `SPX 守住翻转点 (${fmt(flip)})` },
+    { hit: rl2, text: rl2 ? `VIX 倒挂 (${m.vix_ratio.val})` : `VIX 结构正常 (${fmt(m.vix_ratio.val)})` },
+    { hit: rl3, text: rl3 ? `HY OAS 警戒 (${m.hy_oas.val}%)` : `HY OAS < 4.0% (${fmt(m.hy_oas.val, '%')})` },
+    { hit: rl4, text: rl4 ? `10Y 美债破 5% (${m.us10y.val}%)` : `10Y 美债 < 5.0% (${fmt(m.us10y.val, '%')})` }
+  ];
+  document.getElementById('redlineRow').innerHTML = items.map(it =>
+    `<span class="rl-pill ${it.hit ? 'hit' : 'ok'}">${it.hit ? '🔴' : '🟢'} ${it.text}</span>`
+  ).join('');
 }
 
 function renderOptionsInsight() {
@@ -434,6 +514,8 @@ function renderMacro(d) {
   else { tFill.style.background = '#16A34A'; tTag.className = 'badge green'; tTag.innerText = '宽松 / 风险偏好良好'; }
 
   document.getElementById('opexInfo').innerText = `距下次月度期权到期日 (OpEx ${d.opex.date})：还剩 ${d.opex.days} 天`;
+
+  renderPlaybook(d);
 
   document.getElementById('scoresTitle').innerText = isDaily ? '今日资产龙虎榜 (Daily Scores)' : '本周资产龙虎榜 (Weekly Scores)';
   document.getElementById('topLabel').innerText = isDaily ? '▲ 今日最强 TOP 3' : '▲ 本周最强 TOP 3';
