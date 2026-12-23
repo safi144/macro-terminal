@@ -2,7 +2,8 @@ name: Daily Macro & Radar Update
 
 on:
   schedule:
-    - cron: '0 23 * * 1-5'
+    # 周一至周五 UTC 20:45 运行（冬令时美东 15:45 / 美中 14:45，美股尾盘抓取真实期权链）
+    - cron: '45 20 * * 1-5'
   workflow_dispatch:
 
 permissions:
