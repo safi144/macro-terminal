@@ -36,7 +36,7 @@ def get_fred_series(series_id, limit=180):
         print(f"FRED error {series_id}: {e}")
         return None, None, None, []
 
-def get_yf_data(ticker, period="1y"):
+def get_yf_data(ticker, period="1y", decimals=2):
     try:
         df = yf.download(ticker, period=period, progress=False, auto_adjust=True)
         if df.empty:
@@ -52,20 +52,20 @@ def get_yf_data(ticker, period="1y"):
         chg_5d = round((latest - prev_5d) / prev_5d * 100, 2) if prev_5d else 0.0
         ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
         ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else latest
-        history = [{"date": d.strftime("%Y-%m-%d"), "value": round(float(v), 2)} for d, v in close.items()]
-        return round(latest, 2), chg_1d, chg_5d, {"ma200": round(ma200, 2) if ma200 else None, "ma20": round(ma20, 2)}, history
+        history = [{"date": d.strftime("%Y-%m-%d"), "value": round(float(v), decimals)} for d, v in close.items()]
+        return round(latest, decimals), chg_1d, chg_5d, {"ma200": round(ma200, decimals) if ma200 else None, "ma20": round(ma20, decimals)}, history
     except Exception as e:
         print(f"YF error {ticker}: {e}")
         return None, None, None, {}, []
 
-def align_diff(hist_a, hist_b, mode="sub"):
+def align_diff(hist_a, hist_b, mode="sub", scale=1.0, decimals=2):
     map_b = {p["date"]: p["value"] for p in hist_b}
     res = []
     for p in hist_a:
         d = p["date"]
         if d in map_b and map_b[d] != 0:
-            val = (p["value"] - map_b[d]) if mode == "sub" else (p["value"] / map_b[d])
-            res.append({"date": d, "value": round(val, 2)})
+            val = (p["value"] - map_b[d]) if mode == "sub" else (p["value"] / map_b[d] * scale)
+            res.append({"date": d, "value": round(val, decimals)})
     return res
 
 def get_next_opex():
@@ -250,6 +250,16 @@ def main():
     vix, vix_1d, vix_5d, _, vix_hist = get_yf_data("^VIX")
     vix3m, _, _, _, vix3m_hist = get_yf_data("^VIX3M")
 
+    # 新增跨境桥梁：离岸人民币 USD/CNH、中概互联 KWEB、KWEB/NDX 相对强弱比
+    usdcnh, usdcnh_1d, usdcnh_5d, _, usdcnh_hist = get_yf_data("USDCNH=X", decimals=4)
+    if usdcnh is None:
+        usdcnh, usdcnh_1d, usdcnh_5d, _, usdcnh_hist = get_yf_data("CNY=X", decimals=4)
+    kweb, kweb_1d, kweb_5d, _, kweb_hist = get_yf_data("KWEB")
+    kweb_ndx_hist = align_diff(kweb_hist, ndx_hist, mode="div", scale=1000.0, decimals=3)
+    kweb_ndx_val = kweb_ndx_hist[-1]["value"] if kweb_ndx_hist else None
+    kweb_ndx_1d = round((kweb_ndx_val - kweb_ndx_hist[-2]["value"]) / kweb_ndx_hist[-2]["value"] * 100, 2) if len(kweb_ndx_hist) >= 2 else None
+    kweb_ndx_5d = round((kweb_ndx_val - kweb_ndx_hist[-6]["value"]) / kweb_ndx_hist[-6]["value"] * 100, 2) if len(kweb_ndx_hist) >= 6 else None
+
     vix_ratio = round(vix / vix3m, 2) if (vix and vix3m) else None
     vix_ratio_hist = align_diff(vix_hist, vix3m_hist, mode="div")
     ndx_vs_ma200 = round((ndx - ndx_ma["ma200"]) / ndx_ma["ma200"] * 100, 2) if (ndx and ndx_ma.get("ma200")) else None
@@ -296,6 +306,7 @@ def main():
     assets_perf = [
         {"name": "纳斯达克 100", "chg_1d": ndx_1d, "chg_5d": ndx_5d},
         {"name": "标普 500", "chg_1d": spx_1d, "chg_5d": spx_5d},
+        {"name": "中概互联 (KWEB)", "chg_1d": kweb_1d, "chg_5d": kweb_5d},
         {"name": "现货黄金", "chg_1d": gold_1d, "chg_5d": gold_5d},
         {"name": "布伦特原油", "chg_1d": brent_1d, "chg_5d": brent_5d},
         {"name": "比特币 (BTC)", "chg_1d": btc_1d, "chg_5d": btc_5d},
@@ -338,7 +349,10 @@ def main():
             "brent": {"val": brent, "chg_1d": brent_1d, "chg": brent_5d},
             "btc": {"val": btc, "chg_1d": btc_1d, "chg": btc_5d},
             "vix": {"val": vix, "chg_1d": vix_1d, "chg": vix_5d},
-            "vix_ratio": {"val": vix_ratio}
+            "vix_ratio": {"val": vix_ratio},
+            "usdcnh": {"val": usdcnh, "chg_1d": usdcnh_1d, "chg": usdcnh_5d},
+            "kweb": {"val": kweb, "chg_1d": kweb_1d, "chg": kweb_5d},
+            "kweb_ndx": {"val": kweb_ndx_val, "chg_1d": kweb_ndx_1d, "chg": kweb_ndx_5d}
         },
         "charts": {
             "hy_oas": hy_hist[-120:],
@@ -352,13 +366,16 @@ def main():
             "dxy": dxy_hist[-120:],
             "gold": gold_hist[-120:],
             "brent": brent_hist[-120:],
-            "btc": btc_hist[-120:]
+            "btc": btc_hist[-120:],
+            "usdcnh": usdcnh_hist[-120:],
+            "kweb": kweb_hist[-120:],
+            "kweb_ndx": kweb_ndx_hist[-120:]
         }
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json with GEX bins:", len(opt.get("gex_profile", [])))
+    print("Successfully updated data.json (with China cross-border bridge) | GEX bins:", len(opt.get("gex_profile", [])))
 
 if __name__ == "__main__":
     main()
