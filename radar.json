@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 11:26 UTC",
+  "updated_at": "2026-12-23 11:33 UTC",
   "groups": [
     {
       "id": "macro",
@@ -7,7 +7,7 @@
       "items": [
         {
           "title": "Bank of America's Michael Hartnett Named the \"Magnificent Seven\" as a Warning. Here's How That Went.",
-          "title_zh": "美银分析师迈克尔·哈特内特将“七巨头”视为市场预警信号",
+          "title_zh": "美银Michael Hartnett：美股七巨头表现敲响市场警示钟",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNd0RTTDZMTVFZaTB3Ry14MEhRVGpDUk9BcFRGZEUwdVJpUHBmRDRQNnhmWkQ1TEg4N1VldGdUUFRDa0dEcXVsSW96d0xyd25kaGpzVWxfYjl1UENWcWx3VW9YcUN5MExjdGNCQXJ4SVVyZzZPX3V6UjJXR2hTX0c3TmhuUXduYm5uSW02UjlCRFVUS0ExdVdoQWlYTzRzeE8xTWFOc2tWd3R3ZmhpWFhnUkhpOTAxQQ?oc=5",
           "source": "The Motley Fool",
@@ -15,15 +15,23 @@
         },
         {
           "title": "BofA Anaylst Says He Sees Buying Opportunity After Global Stock Market Rout",
-          "title_zh": "美银分析师：全球股市暴跌后出现买入良机",
+          "title_zh": "美银分析师：全球股市大跌后涌现买入良机",
           "tag": "市场机会",
           "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPenB4bTBaSWt5TUl0UmJyc1BIXzRIcTdjOEw1em9WNzJOLW5IZnM2Nk90V2lpZEVNMTJyY1pmVUp5b3h2X2JSb0pRdkk5WkxUNFEwX3p1ck9Cei1Oa1hpUzAxdV9MOGxUWVIyWGF0ZUtHVHRXQUVHZ0pDWk82UGJyZnpzN2Z3N2c?oc=5",
           "source": "International Business Times",
           "date": "Mon, 21 Dec 2026"
         },
         {
+          "title": "How To Invest In 2027: 3 Rules To Stay Profitable And Protected In The Stock Market",
+          "title_zh": "2027年美股投资指南：在动荡中保持盈利与防御的三大铁律",
+          "tag": "策略展望",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQcUlUaTlzbkFkd1lWV3NvS0M0TFFZWm1vVVRjeUpwUEh1YVVrYUI0YjhQaEgyS2hYVnRnQVNkOGJERnBCZmVOTmx5QXVua3p1ZDhlMnNqQTdUdERBbHQycHdrTkQwT1BaMDBpUEFQTmlfTFZvRU5VdENQeXBkYlF0SEhHTjk4T3Jxd1h0bHlyVXBTU1Bz?oc=5",
+          "source": "Investor's Business Daily",
+          "date": "Mon, 21 Dec 2026"
+        },
+        {
           "title": "Watch these crucial upcoming dates to gauge the market - BofA",
-          "title_zh": "美银提示：关注近期关键市场观察日历",
+          "title_zh": "美银提示：密切关注近期关键时间节点以判断市场走向",
           "tag": "宏观前瞻",
           "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPLWl0ZDRPeThNMDJNSm9EWkdMZmVlMHFldDJocE5mOTRpT1BUZ0RZM1ZQMXhHa1lXXzczSXM2RC1BZFdzOUdDY1NoejdGVzk1b2ZVU2FJa1R5WmZlQzBjV3c4MENkLTNlZTVIVFk2V0x4UmN4WlRyQ2s0dC1jUDBVNnVhb09RM1dJUi1kcWU1UnYxYWVQUHRHNEVFWHZjWEJrMVVHTlJ2dGNONzBqbXRiWGJiOEtmLXdIeTMtT09Fcw?oc=5",
           "source": "TradingView",
@@ -45,7 +53,7 @@
         },
         {
           "title": "Jensen Huang Says Nvidia Created Succession Plan for Emergencies",
-          "title_zh": "黄仁勋透露英伟达已为应对紧急情况制定接班人计划",
+          "title_zh": "黄仁勋表示英伟达已制定应对紧急情况的接班人计划",
           "tag": "公司治理",
           "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOX3hxTXY1U2ZBN2tTOUtYZ0lCTHV4RWZpVDNhZ3pXNDBaeVFDV2ZrU3BBS1Q3al9uUDU5eHhsN0FoWlUyZ2JrS00yYjhadnpIMFk5TDlEcWJEYldCS0FWVkh1N09oOHBVR1pycGlJbmF4Rld3WFdCWDdlYUdHaGh1dlY0VjNYc0JERnR5aVowLW9CT1p6TFE1ejRRY19EbkpsZjhqS0RUWlNZYnJVWjE3a2JjeTVfZw?oc=5",
           "source": "Bloomberg.com",
@@ -53,8 +61,8 @@
         },
         {
           "title": "Cloudflare CEO Sees 2 Years of AI Cyber Disruption",
-          "title_zh": "Cloudflare CEO预测AI网络安全将面临两年的动荡期",
-          "tag": "网络安全",
+          "title_zh": "Cloudflare CEO预测未来两年AI将带来网络安全颠覆",
+          "tag": "AI安全",
           "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPZEdsUVA2QzRHb19BOTBVZnFzMUw0QTdQZTRnSUlUWWNnd0lPdWEwMUN0TWM4eUxWUXh1MWw2aENLRnUtcHVhR3NiaktraG80VXdCNGVkUXN5Y25LR1F1a2w0Q0ZLTTE4TGo1SmpjTU9jcklGMXk5c0M4MVQyR0ozZXA4ZlYxNWhKRnYwWFFySnM3U1U?oc=5",
           "source": "shattered.io",
           "date": "Sun, 20 Dec 2026"
@@ -69,7 +77,7 @@
         },
         {
           "title": "Cloudflare CFO Says Its Network Will Have Post-Quantum Encryption by March 2027. AI Is Accelerating the Race Against the Clock.",
-          "title_zh": "Cloudflare CFO称网络将于2027年3月实现后量子加密，AI正加速推进赛跑",
+          "title_zh": "Cloudflare CFO称其网络将于2027年3月前实现后量子加密",
           "tag": "技术前沿",
           "link": "https://news.google.com/rss/articles/CBMitAJBVV95cUxOa1RhNTdNM1BLV1NYeUY1U0xVSVhPY0N0b1I4LU9IZkh4N1hLNFFhZU92RVpLWVMxM3FudEd3SWdOR1JZTnBuMjF6Yjk4X1FnRnI0M0JHaWtmZE0tdDlGQ2RwdWZUTGJjZnQ5Q1JseHFPZEo1aW9EZmd6bEJyWlZSM3Bza1NFQWhQOXNTMzRMd0Z5T1NSaUFZeEdSVlB0TDlqc0kxc281dnBMbGlGLTdjUnBuWE8wT296YWc0aHdaWWQxTEw5bHNBN3B1b0hwNG40NTZpSDNKcURxcG5CQmZsdHNpRDN3dGpLWUJGUjQtUmNENVpPWGVKbXFyQWU3NE5wNWhHOUJEQm5vOVVEbHhfZF9CQnNtQktPbktMT2xKUTZDdDU1VzRTbGk2U0JyRS10blp1OA?oc=5",
           "source": "The Globe and Mail",
@@ -82,32 +90,40 @@
       "name": "重塑者",
       "items": [
         {
-          "title": "Microsoft’s Nadella Urges Cheap AI Access for Cyber Defenders",
-          "title_zh": "微软CEO纳德拉警告称AI网络攻击可能对企业构成永久性税收负担",
-          "tag": "安全威胁",
-          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcnFpeWVMVUxSTU04Y2pDbmRJOHFlX3NSRWNINlB5aVZQUTAyUUVYR0lVWWkxU0ViRE81cmthRGVIYmp2N0JESmVMaTlmVDFtVi1TVjYzZkNfc25BbXJrTVdKbklBbnl0d3I1MHp2RDREMDRhemRmNzdrS3dQMzdZN0VteUZWYzBmbGtMVVZOVXFGZTV4eks2R3JzZEhaQXd5OGxld1cyTnpUM3diNHFjOEhB?oc=5",
-          "source": "Bloomberg.com",
-          "date": "Sun, 20 Dec 2026"
+          "title": "Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks",
+          "title_zh": "微软CEO纳德拉警告AI可能对企业网络防御构成永久性成本负担",
+          "tag": "宏观预警",
+          "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOOXI3SzNoanBqdXBSem5vR0Rtb0ZJaHdyOWtIcmZxNmFCV21mWVNEUTFnaFItejBQX1hjOHhVTnFlbWlfODNKWW9Zd29DcUJGd0xWWTZGZS01VkN1N0hCalhUWi1memRsZVlQYVdiUFpCZThENmdweDFBYWZMSjkxTWNGZ0xFenNzd3Z30gGQAUFVX3lxTE9ZNFpqc0d0UVI1YmtpZ3c0V0k0TFQxVGpYNE4yQy1MRDE2YVI2OGF6YWFHeWtKeXp1U3hRaVdZM19LMDEzcE5QdWVLS2RQLWRQRnU1a056Z2xxYkN2Q1U0bmZ4SG9UX2lSX28zMzRaYlFzNjZteUdRNjJxY09KdUNDb0FLY01aZFdNVllBejd0eg?oc=5",
+          "source": "CNBC",
+          "date": "Mon, 21 Dec 2026"
         },
         {
           "title": "Broadcom CEO Hock Tan Agreed to Higher Rates to Seal Anthropic’s $63 Billion Deal",
-          "title_zh": "博通CEO霍克·谭同意提高费率以敲定Anthropic 630亿美元交易",
+          "title_zh": "博通CEO霍克·谭同意支付更高费用以敲定Anthropic 630亿美元交易",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE16cmowNHF4OGFHRlk4VlhLVFhGZVVNblo3Tk80c1MzdXVjNHhIa1lvUHE0LWFwN0dGbmZ2WmJCSDN5MEF5TFdSZGdDTlJDTE9YUlFOaFh3a1JLejlPYmwzTEdheHhqak01NmdjUGtvNVpVMXJ6dE5UeQ?oc=5",
           "source": "Observer",
           "date": "Thu, 17 Dec 2026"
         },
         {
-          "title": "Amazon CEO Andy Jassy says Mamdani-backed delivery bill makes doing business in NYC ‘untenable’",
-          "title_zh": "亚马逊CEO安迪·贾西称支持社会主义的法案令纽约商业环境难以为继",
-          "tag": "政策监管",
-          "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQdFJzU000QTNOQjBjTnBqcnlwMUYxdzJjX2JJRllESkxKaDYwZHlNU2lqX0NTalBxYVlReURxNl9KTW1SRjJNRzF4MlZGYURzMU95TnM0YjdzWEJHUW1Ha291ZVllYjR3OV94eGNWQVFiM081cWdBS2NsTTdXeWE3RGx5bjVzNkQ0bGRva2R5aWVDbjVBSjI5QUQ1OFBiQkpNd29WU241RGxnQ1N4TkxGNDFOWmM2bkdhX0h2X09xX0RQYlFoNUZSa0szam50Zw?oc=5",
-          "source": "New York Post",
+          "title": "NYC passes delivery bill Amazon fought, and Jassy signals company will move operations",
+          "title_zh": "亚马逊CEO贾西暗示将调整纽约业务运营以应对新通过的投递法案",
+          "tag": "战略动向",
+          "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQalNVVkJQcURLWWZaSGJvWGNmcUxKclIzU0d6a2p4SVpfbHpVUjlmNmM4YV83YjBoUU1xdkJOejhaY2JsajUtcXZCT1Vxd3NmLWN6ajlHeWZOM00wb1B1bEpmTzZpOEp6TGlGVF85cHdvZlBWekdsaUJqN2J3dUdTc2VNZWQ4djVSYk10QWYweTFqS3YzN05ReTNjRy1GUm5SNGJiWWQ5WklnRG9vVE9sYUNlWnh3QUU?oc=5",
+          "source": "GeekWire",
           "date": "Thu, 17 Dec 2026"
         },
         {
+          "title": "Marc Rowan, billionaire US Jewish philanthropist, named 2027 Genesis Prize laureate",
+          "title_zh": "亿万富翁慈善家马克·罗万被评为2027年创世纪奖得主",
+          "tag": "人物动态",
+          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNd1VvQU16UENULTE0UnZ4X0tRcTlXSnE4UnZ6d0dwZmxXN2JkdTdhS2FFb3Y1SWFZSjlZRGFOWDZXWWRyMFFnMzJ2NUYwd2R3aVNiM0Vvc1N6QURib3ZYd2tYak1yWU0wRXZFbUtKb0tSTTFRMUZ6VFJMLTlpZ1ZFV2VzM3R4VnpqREg1VThwY1NRXzNoWXR6dUhuTlNyQUZETUJndnZRRUJpd0k3SGJJVHpn0gG3AUFVX3lxTE9TZUNGU3JpSTRNRWxfU2syVHFvbkpOY1dJUHV1UWo5OFdIbmh6cGlGQ2hmSVdSTVMzSUMxRmluNmpYYWxEaFRWVFBMSDg4WE1KYjk5X2tkUUpBbXRmMVNTZERXMDY2aXBqX0FyeFpDelBVUFk0UkNneGhyb0dhVGJGTFNqU000dFNCTlZEZF9lN2I2WTB5WjJGOU9wc050eGloUDl5NU84Q2hDN0pWTzRvN25taEI4Zw?oc=5",
+          "source": "The Times of Israel",
+          "date": "Wed, 16 Dec 2026"
+        },
+        {
           "title": "Boeing Enters 2027 With 777X Jet Debut Clouded in Uncertainty",
-          "title_zh": "波音带着777X客机首秀的不确定性进入2027年",
+          "title_zh": "波音公司步入2027年，777X客机首秀前景蒙阴",
           "tag": "财报指引",
           "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPSzZZLThWcXhlZHl1Z0p3UlZfTUc0NWZEOEZlSXprV1lKYXpnOEU3R1N1TlhXcFI1cVk1RWRfWlM2OW5xMUFManYyd0NuektQRzl4RkkzTU55UU81eUNHM282MXAzSXV3Q0NrR1hZUHgwellUVzkwLVhnZm1wZFQ2eUNnaTZib28xaXItREhvbzdQc09XWTdTTzNDMmg1c21BbkJ1dFBUQTUta29NRVV5c2lB?oc=5",
           "source": "Bloomberg.com",
@@ -121,7 +137,7 @@
       "items": [
         {
           "title": "EXCLUSIVE: Dimon told bank CEOs JPMorgan is targeting July for post-quantum encryption",
-          "title_zh": "摩根大通计划于7月全面推进后量子加密技术",
+          "title_zh": "摩根大通计划于7月前推进后量子加密技术应用",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPel9QUXA0TWhDMm5nb2NYR19iRHhIUGRTSUlqcjBnbmVrNXJFZnNzdk13QWFndEZUejFEUEFCbDlqRXlRemxTVVh5ckhNMWVscl9tNjhpdkVFSlNpTHd0LTZieEpXd2lKM2tvYWk3Rk5YWk44VjBlLXVGVldVNEozN2RzcmRWdzMxZVZEZEdpeG1RY2M5UkVDb0ZlcGdkM3JiWTRoUXloQkl3cC1yakl4MGs2QQ?oc=5",
           "source": "Reuters",
@@ -129,7 +145,7 @@
         },
         {
           "title": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
-          "title_zh": "摩根大通将为高端理财顾问配备AI代理团队",
+          "title_zh": "摩根大通正为超高净值客户的银行家部署AI代理",
           "tag": "AI应用",
           "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFB3amxTSTVOV3pKM2I0a1pwMFhVSmgyZjNFOTA2dmh2aFNZaXlLTHM3NnU2VXlQVTA4czFqMVp5em1IQ0VRdHo0TS1OYkRMNmE2cDVBZVFJQ3NTM3pjVTBiRUJJVkp2alV4VW1Ec0xlaHZUQTdmOXhzbWt0S2pDUdIBgwFBVV95cUxPOXlCU0NlR0dtei1UQ2R4cUxpcF9qUS1hb2FUTDlhN005THZKdnJzaDNuMndzTXktRWxaN2tVckRQTWQ4LUJLdFNUQ1NreFpKSlo2MU15cmdxSWhyU1VGRngtcnY4dDFYcEpTS0tHcE1lY3VsR19UR011QWVRYXVOSWo5NA?oc=5",
           "source": "CNBC",
@@ -137,27 +153,27 @@
         },
         {
           "title": "Tim Cook Calls It 'A Proud Milestone' as Apple Starts Assembling Mac Minis in Houston Under Its $600 Billion U.S. Commitment",
-          "title_zh": "苹果在休斯顿开始组装Mac Mini，兑现美国本土投资承诺",
-          "tag": "供应链",
+          "title_zh": "苹果开始在休斯顿组装Mac Mini，库克称其为重要里程碑",
+          "tag": "供应链调整",
           "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQU0ZnRmhPT2hjS2RYWkZUVndDVjJWTFlycGc2SWdNMzVxbEdVajQ2MEhCRl9PNEwwY3F1cVBHT2JZYU1xbFlJdmZ3S0wxRENmTDZhbnpCX0MxcVdENDFYWjRqVTVtNUtQaWM5WHlFS0dPZVpUVW1wNFZaTEtBd3duczNNSElSV0VYZkp6Ymhhajd5S1ZSa2xnQ0J4Z2dlVHA2c0Qwb25oc2pQTFV6Y0Q5THNRcXBhM084c2dXTDFobzE4OWk1cGFZUG1KM3VOUm1qQ1lER3E1ZUdoTE8zNjZQbF9jcXRZcE1HaW1jUzRCb3BSZDRkc2s0?oc=5",
           "source": "24/7 Wall St.",
           "date": "Sat, 19 Dec 2026"
         },
         {
-          "title": "Chase's Jamie Dimon warns 10% credit card rate cap could shut people out",
-          "title_zh": "戴蒙警告称10%信用卡利率上限将导致部分群体被信贷市场排挤",
-          "tag": "宏观预警",
-          "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNM09jV2JsWFlXLUExTUtFdG4yeWtOOEZGUFdTaW5yRUliYXhKRlkwMXZiVkY5WjJjVTU5cXJXWkxCWUtUU0FWa1phOEdTcks5N3k5OXJZZjBNeDYweUlCY29jR1hqUHVSYkQtR1AtYWExVXFMOWs2cHFsLXI1RGVMRm5xRkhFRUNqc0hISFMtZjRWME12TUdIZUlWNVVpZ0VpdDh0MUFHWUxnVnY0VkpN?oc=5",
-          "source": "Dallas News",
-          "date": "Tue, 22 Dec 2026"
-        },
-        {
           "title": "Costco is slashing prices on these popular items thanks to a massive tariff windfall",
-          "title_zh": "好市多利用关税退税红利大幅削减热门商品价格",
-          "tag": "财报指引",
+          "title_zh": "好市得益于巨额关税退税，宣布对多款热门商品降价",
+          "tag": "消费降价",
           "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeDdJdlJjazNudUlXWmtJY2tkVVRpUTFKVk92anNMemVlOUpjQmdBd050YWdoNWszS1JTV2R2OUpiTmtxTWJhTmtqZEFWdWFycGlWazdWLU9vOXRueFZrZTRFR0hoWWVoNFhQNng5d1FrTC13d0g5SV9SeEd2NUN3VzRDYmI0Y2I3N3JqdEpmbXhyWkhjbWRMandOSmdXR1lrSmNBTGZJT3BoTy1WM3hn?oc=5",
           "source": "New York Post",
           "date": "Sun, 20 Dec 2026"
+        },
+        {
+          "title": "Inside Netflix’s Struggle to Create Its Next Big Streaming Hit",
+          "title_zh": "深度剖析网飞在打造下一个流媒体爆款上的困境",
+          "tag": "业务转型",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORHFlRXYwOWoyUlk4RG13dm5tWnp3T2tLRlhyTHVRek1DcTl0cWtpSzhWMXE2Yjdfdk5QQ3Bzc09QWDFtQUtvZnRSeUpWV2EyUVdLc0lxTzNEZk1tQ05UdGFfc0s1dTFiMHRxbjI1UlZQX0prVUFqQkItLXBaTjJpYktPMnd3RzFZU25TZW9JYTdYZVMtNE1xN0d2R0R5czlsbGdYWDlQeENsUWJabEtnS3V6Yw?oc=5",
+          "source": "Bloomberg.com",
+          "date": "Mon, 21 Dec 2026"
         }
       ]
     }
