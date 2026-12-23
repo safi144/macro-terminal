@@ -1,4 +1,6 @@
+import os
 import json
+import time
 import datetime
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -41,31 +43,39 @@ GROUPS = [
 def fetch_rss(query, max_items=10):
     encoded = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded}&hl=en-US&gl=US&ceid=US:en"
-    headers = {"User-Agent": "Mozilla/5.0"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
     items = []
-    try:
-        r = requests.get(url, headers=headers, timeout=15)
-        r.raise_for_status()
-        root = ET.fromstring(r.content)
-        for item in root.findall("./channel/item")[:max_items]:
-            title = item.findtext("title") or ""
-            link = item.findtext("link") or ""
-            pub_date = item.findtext("pubDate") or ""
-            source_el = item.find("source")
-            source = source_el.text if source_el is not None else "News"
-            # 去掉标题末尾重复的来源名
-            if " - " in title:
-                title = title.rsplit(" - ", 1)[0]
-            # 格式化日期
-            date_str = pub_date[:16] if pub_date else ""
-            items.append({
-                "title": title.strip(),
-                "link": link.strip(),
-                "source": source.strip(),
-                "date": date_str
-            })
-    except Exception as e:
-        print(f"RSS error: {e}")
+    for attempt in range(2):
+        try:
+            r = requests.get(url, headers=headers, timeout=15)
+            if r.status_code != 200:
+                print(f"RSS HTTP {r.status_code} for query")
+                time.sleep(3)
+                continue
+            root = ET.fromstring(r.content)
+            for item in root.findall("./channel/item")[:max_items]:
+                title = item.findtext("title") or ""
+                link = item.findtext("link") or ""
+                pub_date = item.findtext("pubDate") or ""
+                source_el = item.find("source")
+                source = source_el.text if source_el is not None else "News"
+                if " - " in title:
+                    title = title.rsplit(" - ", 1)[0]
+                date_str = pub_date[:16] if pub_date else ""
+                items.append({
+                    "title": title.strip(),
+                    "link": link.strip(),
+                    "source": source.strip(),
+                    "date": date_str
+                })
+            if items:
+                break
+        except Exception as e:
+            print(f"RSS error (attempt {attempt + 1}): {e}")
+            time.sleep(3)
     return items
 
 def main():
@@ -73,6 +83,7 @@ def main():
         "updated_at": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
         "groups": []
     }
+    total_count = 0
     for g in GROUPS:
         seen = set()
         merged = []
@@ -82,15 +93,23 @@ def main():
                 if key not in seen:
                     seen.add(key)
                     merged.append(it)
+            # 每次请求间隔 2 秒，避免触发 Google News 限流
+            time.sleep(2)
+        total_count += len(merged[:12])
         result["groups"].append({
             "id": g["id"],
             "name": g["name"],
             "items": merged[:12]
         })
 
+    # 归零保护：如果本次一条都没抓到，且本地已有旧文件，则保留旧数据不覆盖
+    if total_count == 0 and os.path.exists("radar.json"):
+        print("Warning: 0 radar items fetched. Keeping existing radar.json.")
+        return
+
     with open("radar.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print("Successfully updated radar.json")
+    print(f"Successfully updated radar.json with {total_count} items")
 
 if __name__ == "__main__":
     main()
