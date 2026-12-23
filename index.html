@@ -2,8 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>私人宏观与大咖雷达终端</title>
+  <!-- PWA 手机桌面 App 配置 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="宏观终端" />
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -46,7 +53,7 @@
 
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
-      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
@@ -61,6 +68,21 @@
     }
     button.action-btn.secondary { background: var(--blue); }
     button.action-btn:hover { opacity: 0.9; }
+
+    /* 新增：重磅宏观日历倒计时条 */
+    .cal-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 768px) { .cal-strip { grid-template-columns: repeat(2, 1fr); } }
+    .cal-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .cal-item.urgent { border-color: #FCA5A5; background: #FEF2F2; }
+    .cal-name { font-size: 12px; font-weight: 700; color: var(--slate); }
+    .cal-date { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+    .cal-days { font-size: 16px; font-weight: 800; color: var(--navy); text-align: right; }
+    .cal-item.urgent .cal-days { color: var(--red); }
 
     .top-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 768px) { .top-grid { grid-template-columns: 1fr; } }
@@ -178,7 +200,6 @@
     .r-title-en { font-size: 12px; color: var(--slate); margin-top: 4px; line-height: 1.4; }
     .r-foot { font-size: 12px; color: var(--blue); font-weight: 600; }
 
-    /* 隐藏的晨报分享卡画布（专为手机转发设计） */
     #shareCardWrap { position: fixed; left: -9999px; top: 0; width: 420px; }
     .share-card {
       width: 420px; background: #FFFFFF; border-radius: 16px; overflow: hidden;
@@ -229,6 +250,9 @@
         <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 复制数据包</button>
       </div>
     </header>
+
+    <!-- 重磅宏观事件倒计时条（FOMC / CPI / 非农 / OpEx） -->
+    <div class="cal-strip" id="calStrip"></div>
 
     <div class="top-grid">
       <div class="card accent-red">
@@ -310,7 +334,7 @@
       <div class="md-body" id="radarReportBody">尚未生成 AI 提炼：请先在 GitHub Actions 中点击 Run workflow 触发首次生成。</div>
     </div>
 
-    <div class="section-title"><span>原始动态追踪（已自动译为中文并附标签，点击直达原文）</span></div>
+    <div class="section-title"><span>原始动态追踪（已去重精选并译为中文，点击直达原文）</span></div>
     <div class="filter-row" id="radarFilters"></div>
     <div class="radar-list" id="radarList"></div>
   </div>
@@ -321,7 +345,6 @@
   </footer>
 </div>
 
-<!-- 离屏渲染的晨报分享卡 -->
 <div id="shareCardWrap">
   <div class="share-card" id="shareCard"></div>
 </div>
@@ -337,6 +360,46 @@ let chartInstance = null;
 let currentChartKey = 'hy_oas';
 const dayOfWeek = new Date().getDay();
 let currentPeriod = (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekly' : 'daily';
+
+// 2027 全球重磅宏观事件参考日历（自动筛选最近一次并计算倒计时）
+const MACRO_CALENDAR = {
+  fomc: ['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-12-08'],
+  cpi:  ['2027-01-13','2027-02-10','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-13','2027-11-10','2027-12-14'],
+  nfp:  ['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-01','2027-11-05','2027-12-03']
+};
+
+function getNextEvent(dates) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  for (const dStr of dates) {
+    const dt = new Date(dStr + 'T00:00:00');
+    const diff = Math.round((dt - today) / 86400000);
+    if (diff >= 0) return { date: dStr, days: diff };
+  }
+  return { date: '--', days: null };
+}
+
+function renderMacroCalendar(opexObj) {
+  const events = [
+    { label: '🏛️ 美联储 FOMC', ...getNextEvent(MACRO_CALENDAR.fomc) },
+    { label: '📈 美国 CPI 通胀', ...getNextEvent(MACRO_CALENDAR.cpi) },
+    { label: '👷 非农就业 (NFP)', ...getNextEvent(MACRO_CALENDAR.nfp) },
+    { label: '⚡ 期权到期 (OpEx)', date: opexObj ? opexObj.date : '--', days: opexObj ? opexObj.days : null }
+  ];
+  document.getElementById('calStrip').innerHTML = events.map(e => {
+    const urgent = (e.days !== null && e.days <= 3);
+    const dayTxt = e.days === null ? '--' : (e.days === 0 ? '今日' : `${e.days} 天`);
+    return `
+      <div class="cal-item ${urgent ? 'urgent' : ''}">
+        <div>
+          <div class="cal-name">${e.label}</div>
+          <div class="cal-date">${e.date}</div>
+        </div>
+        <div class="cal-days">${dayTxt}</div>
+      </div>
+    `;
+  }).join('');
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -376,6 +439,7 @@ async function loadAll() {
   document.getElementById('btn-weekly').classList.toggle('active', currentPeriod === 'weekly');
   document.getElementById('tab-daily').classList.toggle('active', currentPeriod === 'daily');
   document.getElementById('tab-weekly').classList.toggle('active', currentPeriod === 'weekly');
+  renderMacroCalendar(null);
 
   try {
     const res = await fetch('./data.json?t=' + ts);
@@ -590,6 +654,8 @@ function renderMacro(d) {
   };
 
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
+  renderMacroCalendar(d.opex);
+
   const t = d.thermometer;
   document.getElementById('thermoVal').innerText = t.toFixed(1);
   const tFill = document.getElementById('thermoFill');
