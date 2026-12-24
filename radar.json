@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 09:13 UTC",
+  "updated_at": "2026-12-24 09:53 UTC",
   "groups": [
     {
       "id": "macro",
@@ -7,7 +7,7 @@
       "items": [
         {
           "title": "59% of Fund Managers Now Expect a Soft Landing. Bank of America Thinks That's a Reason to Worry.",
-          "title_zh": "美银：59%基金经理预期经济软 landing 反而是危险信号",
+          "title_zh": "美银：59%基金经理预期经济软 landing 恰恰构成市场隐忧",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNSG41MkdxRjd0ZUxfT0FMeVhIMTZFV3RVT2ZLX3NfMWxBOGxkQzN5TncwdmVSUUNGZGxJVFRYSEo2TEVBOEphWkh1X3FIbDhldk04aHRJYVhxQ0JWZUx6TzZ2OXFiSnF3bXhBUW1ESFdBd3RuWlFRSUI2bFFFWGR1em93eEI3UVJILVpLUDR1R184OUV5R2M2R2lWQ0ZnWGVRM3lGeUxJaWdjc3l5TjVzODVtUHNOcGJyenZheDctRTBRSGxhdzRnX196c2NrTHVBeXc?oc=5",
           "source": "24/7 Wall St.",
@@ -15,18 +15,10 @@
         },
         {
           "title": "BofA Anaylst Says He Sees Buying Opportunity After Global Stock Market Rout",
-          "title_zh": "美银分析师：全球股市大跌后正涌现买入良机",
-          "tag": "市场机会",
+          "title_zh": "美银分析师：全球股市抛售潮后正孕育买入良机",
+          "tag": "市场前瞻",
           "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPenB4bTBaSWt5TUl0UmJyc1BIXzRIcTdjOEw1em9WNzJOLW5IZnM2Nk90V2lpZEVNMTJyY1pmVUp5b3h2X2JSb0pRdkk5WkxUNFEwX3p1ck9Cei1Oa1hpUzAxdV9MOGxUWVIyWGF0ZUtHVHRXQUVHZ0pDWk82UGJyZnpzN2Z3N2c?oc=5",
           "source": "International Business Times",
-          "date": "Mon, 21 Dec 2026"
-        },
-        {
-          "title": "How To Invest In 2027: 3 Rules To Stay Profitable And Protected In The Stock Market",
-          "title_zh": "2027年投资指南：在股市保持盈利与防御的三大原则",
-          "tag": "策略展望",
-          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQcUlUaTlzbkFkd1lWV3NvS0M0TFFZWm1vVVRjeUpwUEh1YVVrYUI0YjhQaEgyS2hYVnRnQVNkOGJERnBCZmVOTmx5QXVua3p1ZDhlMnNqQTdUdERBbHQycHdrTkQwT1BaMDBpUEFQTmlfTFZvRU5VdENQeXBkYlF0SEhHTjk4T3Jxd1h0bHlyVXBTU1Bz?oc=5",
-          "source": "Investor's Business Daily",
           "date": "Mon, 21 Dec 2026"
         }
       ]
@@ -37,7 +29,7 @@
       "items": [
         {
           "title": "Nvidia CEO Jensen Huang Says He’s ‘100% Back,’ Commits to Prevent Chip Smuggling",
-          "title_zh": "英伟达CEO黄仁勋称已百分之百回归，并承诺防止芯片走私",
+          "title_zh": "英伟达CEO黄仁勋重申全力以赴并承诺防止芯片走私",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPbGFueW5sUXk3NkN0cjh1RmFjRmRCUmlMZWRNV1FydTREdEt0alh4YWdRMFpuczdiZ3BqbjRLd2JGX3d4c2sxdE42VEZQTjBndHdDMG9sSmRwSmktY0ZpZXBEX3FCQ25NSXBiZGQ1eXBXVVZnamxOOUJlM3d3bjBDOUxGZUwxcjV3VFh0UHhCSnktbzUtNzMyaGNWb2piLXhBdjEtWg?oc=5",
           "source": "WSJ",
@@ -45,7 +37,7 @@
         },
         {
           "title": "Jensen Huang Says Nvidia Created Succession Plan for Emergencies",
-          "title_zh": "黄仁勋透露英伟达已为紧急情况制定接班人计划",
+          "title_zh": "黄仁勋称英伟达已为紧急情况制定接班人计划",
           "tag": "公司治理",
           "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOX3hxTXY1U2ZBN2tTOUtYZ0lCTHV4RWZpVDNhZ3pXNDBaeVFDV2ZrU3BBS1Q3al9uUDU5eHhsN0FoWlUyZ2JrS00yYjhadnpIMFk5TDlEcWJEYldCS0FWVkh1N09oOHBVR1pycGlJbmF4Rld3WFdCWDdlYUdHaGh1dlY0VjNYc0JERnR5aVowLW9CT1p6TFE1ejRRY19EbkpsZjhqS0RUWlNZYnJVWjE3a2JjeTVfZw?oc=5",
           "source": "Bloomberg.com",
@@ -53,15 +45,15 @@
         },
         {
           "title": "Jensen Huang says he’s ‘humbled’ and ‘ashamed’ by his scandal",
-          "title_zh": "黄仁勋就个人丑闻表态称感到谦卑与羞愧",
-          "tag": "高层动态",
+          "title_zh": "黄仁勋就丑闻表示感到谦卑和羞愧",
+          "tag": "高管动态",
           "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNLTZiZk8tTXVnMkF5cDJ0UElVTjFQMThXUUNEYlpEOEdRRjhJa2dOUzVQMUpRNzRSZThKaGJZZ08xRjB6Zk5YTmVDV0hKSDVsS3R6NHJGMFI0R0EtZE10Wjl3cHFtT2xKMjFZQ2ktSjktSUVFdnhRdUF6WjM3VGt5cW9fY2dMRjUyNE84?oc=5",
           "source": "CNN",
           "date": "Tue, 22 Dec 2026"
         },
         {
           "title": "Cloudflare CEO predicts two years of AI security disruption before a safer internet",
-          "title_zh": "Cloudflare CEO预测AI网络安全将在未来两年面临颠覆期",
+          "title_zh": "Cloudflare CEO预测AI网络安全将在未来两年经历颠覆",
           "tag": "网络安全",
           "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQWUpUaFBETXJYYjd6RDE4dTRPMFNyMHh1MUtYRXRUWDlOOHhXbkxzQkVqS0RyWWY4V0pfNzhFRE1mMS1mX2k3NDVxeFVoZXpjX2JXVTVVRldRNUd6M0NKbUtLMkx0SmZWNjBrdGpjRHFxOE82X3lYYkVEZmxycGQxblhkNk1hcWdKcFV6alY0djgwazM4SkplbzNPN09hcnpUSVNUUm96YzRvT3VxTGRnMmdKNG91c0Zi?oc=5",
           "source": "Superpower Daily",
@@ -69,7 +61,7 @@
         },
         {
           "title": "Cloudflare CFO Says Its Network Will Have Post-Quantum Encryption by March 2027. AI Is Accelerating the Race Against the Clock.",
-          "title_zh": "Cloudflare CFO称其网络将于2027年3月前实现后量子加密",
+          "title_zh": "Cloudflare CFO称其网络将于2027年3月实现后量子加密",
           "tag": "技术前沿",
           "link": "https://news.google.com/rss/articles/CBMitAJBVV95cUxOa1RhNTdNM1BLV1NYeUY1U0xVSVhPY0N0b1I4LU9IZkh4N1hLNFFhZU92RVpLWVMxM3FudEd3SWdOR1JZTnBuMjF6Yjk4X1FnRnI0M0JHaWtmZE0tdDlGQ2RwdWZUTGJjZnQ5Q1JseHFPZEo1aW9EZmd6bEJyWlZSM3Bza1NFQWhQOXNTMzRMd0Z5T1NSaUFZeEdSVlB0TDlqc0kxc281dnBMbGlGLTdjUnBuWE8wT296YWc0aHdaWWQxTEw5bHNBN3B1b0hwNG40NTZpSDNKcURxcG5CQmZsdHNpRDN3dGpLWUJGUjQtUmNENVpPWGVKbXFyQWU3NE5wNWhHOUJEQm5vOVVEbHhfZF9CQnNtQktPbktMT2xKUTZDdDU1VzRTbGk2U0JyRS10blp1OA?oc=5",
           "source": "The Globe and Mail",
@@ -82,16 +74,24 @@
       "name": "重塑者",
       "items": [
         {
-          "title": "Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks",
-          "title_zh": "微软CEO纳德拉警告AI可能为企业网络防御带来永久性成本负担",
+          "title": "Microsoft’s Nadella Urges Cheap AI Access for Cyber Defenders",
+          "title_zh": "微软CEO纳德拉呼吁降低网络安全防御者的AI使用成本",
           "tag": "AI基建",
-          "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOOXI3SzNoanBqdXBSem5vR0Rtb0ZJaHdyOWtIcmZxNmFCV21mWVNEUTFnaFItejBQX1hjOHhVTnFlbWlfODNKWW9Zd29DcUJGd0xWWTZGZS01VkN1N0hCalhUWi1memRsZVlQYVdiUFpCZThENmdweDFBYWZMSjkxTWNGZ0xFenNzd3Z30gGQAUFVX3lxTE9ZNFpqc0d0UVI1YmtpZ3c0V0k0TFQxVGpYNE4yQy1MRDE2YVI2OGF6YWFHeWtKeXp1U3hRaVdZM19LMDEzcE5QdWVLS2RQLWRQRnU1a056Z2xxYkN2Q1U0bmZ4SG9UX2lSX28zMzRaYlFzNjZteUdRNjJxY09KdUNDb0FLY01aZFdNVllBejd0eg?oc=5",
-          "source": "CNBC",
-          "date": "Mon, 21 Dec 2026"
+          "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcnFpeWVMVUxSTU04Y2pDbmRJOHFlX3NSRWNINlB5aVZQUTAyUUVYR0lVWWkxU0ViRE81cmthRGVIYmp2N0JESmVMaTlmVDFtVi1TVjYzZkNfc25BbXJrTVdKbklBbnl0d3I1MHp2RDREMDRhemRmNzdrS3dQMzdZN0VteUZWYzBmbGtMVVZOVXFGZTV4eks2R3JzZEhaQXd5OGxld1cyTnpUM3diNHFjOEhB?oc=5",
+          "source": "Bloomberg.com",
+          "date": "Sun, 20 Dec 2026"
+        },
+        {
+          "title": "NYC passes delivery bill Amazon fought, and Jassy signals company will move operations",
+          "title_zh": "纽约市通过亚马逊反对的配送法案，贾西暗示将调整运营",
+          "tag": "战略动向",
+          "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQalNVVkJQcURLWWZaSGJvWGNmcUxKclIzU0d6a2p4SVpfbHpVUjlmNmM4YV83YjBoUU1xdkJOejhaY2JsajUtcXZCT1Vxd3NmLWN6ajlHeWZOM00wb1B1bEpmTzZpOEp6TGlGVF85cHdvZlBWekdsaUJqN2J3dUdTc2VNZWQ4djVSYk10QWYweTFqS3YzN05ReTNjRy1GUm5SNGJiWWQ5WklnRG9vVE9sYUNlWnh3QUU?oc=5",
+          "source": "GeekWire",
+          "date": "Thu, 17 Dec 2026"
         },
         {
           "title": "Broadcom CEO Hock Tan Agreed to Higher Rates to Seal Anthropic’s $63 Billion Deal",
-          "title_zh": "博通CEO霍克·谭同意提高费率以敲定Anthropic 630亿美元交易",
+          "title_zh": "博通CEO霍克·谭同意支付更高费用以敲定Anthropic 630亿美元交易",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE16cmowNHF4OGFHRlk4VlhLVFhGZVVNblo3Tk80c1MzdXVjNHhIa1lvUHE0LWFwN0dGbmZ2WmJCSDN5MEF5TFdSZGdDTlJDTE9YUlFOaFh3a1JLejlPYmwzTEdheHhqak01NmdjUGtvNVpVMXJ6dE5UeQ?oc=5",
           "source": "Observer",
@@ -99,7 +99,7 @@
         },
         {
           "title": "Apollo’s Marc Rowan Is Moving Firm Beyond ‘Eat-What-You-Kill’ Paychecks",
-          "title_zh": "阿波罗全球管理公司CEO马克·罗温推动薪酬体系转型",
+          "title_zh": "阿波罗全球管理公司CEO马克·罗万正推动薪酬机制超越“业绩提成”模式",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOVXR4VVJaY19EQ2Z0UTd1eE4zRmtmaUdyTGtxWVlBNjdzTUZRWFg3cWpOcGltREt5Zl8wUGg5MU9QZlQzNXpzdllHdlBISGpqY2dpTU92YXVJVnlzbFc1aDNpaHBZLWFxM18tM29LWFV0VGsyb0QyQVhXZUQyeWNEaHNNLVE5TWNObzZZVlB6bjN5NlBGRG90dENaNFA4dEZQazM2QmZ1bTNpUWNvS3VveTJsdw?oc=5",
           "source": "Bloomberg.com",
@@ -121,43 +121,43 @@
       "items": [
         {
           "title": "EXCLUSIVE: Dimon told bank CEOs JPMorgan is targeting July for post-quantum encryption",
-          "title_zh": "",
-          "tag": "",
+          "title_zh": "摩根大通计划于2026年7月全面推进后量子加密技术",
+          "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPel9QUXA0TWhDMm5nb2NYR19iRHhIUGRTSUlqcjBnbmVrNXJFZnNzdk13QWFndEZUejFEUEFCbDlqRXlRemxTVVh5ckhNMWVscl9tNjhpdkVFSlNpTHd0LTZieEpXd2lKM2tvYWk3Rk5YWk44VjBlLXVGVldVNEozN2RzcmRWdzMxZVZEZEdpeG1RY2M5UkVDb0ZlcGdkM3JiWTRoUXloQkl3cC1yakl4MGs2QQ?oc=5",
           "source": "Reuters",
           "date": "Fri, 18 Dec 2026"
         },
         {
           "title": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
-          "title_zh": "",
-          "tag": "",
+          "title_zh": "摩根大通正为其超高净值客户的私人银行家部署AI智能体军团",
+          "tag": "AI应用",
           "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFB3amxTSTVOV3pKM2I0a1pwMFhVSmgyZjNFOTA2dmh2aFNZaXlLTHM3NnU2VXlQVTA4czFqMVp5em1IQ0VRdHo0TS1OYkRMNmE2cDVBZVFJQ3NTM3pjVTBiRUJJVkp2alV4VW1Ec0xlaHZUQTdmOXhzbWt0S2pDUdIBgwFBVV95cUxPOXlCU0NlR0dtei1UQ2R4cUxpcF9qUS1hb2FUTDlhN005THZKdnJzaDNuMndzTXktRWxaN2tVckRQTWQ4LUJLdFNUQ1NreFpKSlo2MU15cmdxSWhyU1VGRngtcnY4dDFYcEpTS0tHcE1lY3VsR19UR011QWVRYXVOSWo5NA?oc=5",
           "source": "CNBC",
           "date": "Thu, 17 Dec 2026"
         },
         {
-          "title": "MKBHD Calls Tim Cook ‘the Final Boss of Not Answering the Question,’ Explains Why He Quit Interviewing Tech CEOs",
-          "title_zh": "",
-          "tag": "",
-          "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNZ0lQbmRVRnpMT2hkc0lFNUFCQ2kxZTFPWVVJaGhtc2ItR296YjM5YnpUbnVMZEpORWR3RkJ2YXFsNFZVaEhmMlctaEhzUEtzRVFJZHBYQUhhaW9kVG5aaGlQNXNJUHl6Y24xaHNRdE5ORVVXYi1xbzNOcXBpTXpHMVltTDk4a0xtTzctbkxoeC1zSlNlOVVMVTNrZFYxZXVO?oc=5",
-          "source": "The Mac Observer",
-          "date": "Sun, 20 Dec 2026"
-        },
-        {
-          "title": "Sundar Pichai on Elon Musk: 1 Quote, Podcast Unconfirmed",
-          "title_zh": "",
-          "tag": "",
-          "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNTmc3bE5RUi1tOTFOeU9jYTgxck9MbmM0d1VFMHVLSFNpanJNaXVyczZUUkNZaEszMXNYd1lIWlZ4cWFIVHJOc2xNTGZJUUFXcGdUMFlFNFF0a2RNbVFvR3R2bDFVZGx1TzRHRWdyMTJHVEpJdF9ncjZuSTBnN0ZpUmF3OU5XbVBuc1k4?oc=5",
-          "source": "shattered.io",
-          "date": "Sat, 19 Dec 2026"
-        },
-        {
           "title": "Tim Cook Calls It 'A Proud Milestone' as Apple Starts Assembling Mac Minis in Houston Under Its $600 Billion U.S. Commitment",
-          "title_zh": "",
-          "tag": "",
+          "title_zh": "苹果公司在得州休斯顿开始组装Mac Mini，库克称之为自豪的里程碑",
+          "tag": "供应链",
           "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQU0ZnRmhPT2hjS2RYWkZUVndDVjJWTFlycGc2SWdNMzVxbEdVajQ2MEhCRl9PNEwwY3F1cVBHT2JZYU1xbFlJdmZ3S0wxRENmTDZhbnpCX0MxcVdENDFYWjRqVTVtNUtQaWM5WHlFS0dPZVpUVW1wNFZaTEtBd3duczNNSElSV0VYZkp6Ymhhajd5S1ZSa2xnQ0J4Z2dlVHA2c0Qwb25oc2pQTFV6Y0Q5THNRcXBhM084c2dXTDFobzE4OWk1cGFZUG1KM3VOUm1qQ1lER3E1ZUdoTE8zNjZQbF9jcXRZcE1HaW1jUzRCb3BSZDRkc2s0?oc=5",
           "source": "24/7 Wall St.",
           "date": "Sat, 19 Dec 2026"
+        },
+        {
+          "title": "Costco is slashing prices on these popular items thanks to a massive tariff windfall",
+          "title_zh": "好市得益于巨额关税退税，宣布对多款热门商品进行降价",
+          "tag": "消费零售",
+          "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeDdJdlJjazNudUlXWmtJY2tkVVRpUTFKVk92anNMemVlOUpjQmdBd050YWdoNWszS1JTV2R2OUpiTmtxTWJhTmtqZEFWdWFycGlWazdWLU9vOXRueFZrZTRFR0hoWWVoNFhQNng5d1FrTC13d0g5SV9SeEd2NUN3VzRDYmI0Y2I3N3JqdEpmbXhyWkhjbWRMandOSmdXR1lrSmNBTGZJT3BoTy1WM3hn?oc=5",
+          "source": "New York Post",
+          "date": "Sun, 20 Dec 2026"
+        },
+        {
+          "title": "Inside Netflix’s Struggle to Create Its Next Big Streaming Hit",
+          "title_zh": "深度剖析Netflix在打造下一个爆款流媒体内容上的挣扎与挑战",
+          "tag": "财报指引",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORHFlRXYwOWoyUlk4RG13dm5tWnp3T2tLRlhyTHVRek1DcTl0cWtpSzhWMXE2Yjdfdk5QQ3Bzc09QWDFtQUtvZnRSeUpWV2EyUVdLc0lxTzNEZk1tQ05UdGFfc0s1dTFiMHRxbjI1UlZQX0prVUFqQkItLXBaTjJpYktPMnd3RzFZU25TZW9JYTdYZVMtNE1xN0d2R0R5czlsbGdYWDlQeENsUWJabEtnS3V6Yw?oc=5",
+          "source": "Bloomberg.com",
+          "date": "Mon, 21 Dec 2026"
         }
       ]
     }
