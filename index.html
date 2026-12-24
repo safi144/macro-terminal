@@ -10,9 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="宏观终端" />
 
-  <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/marked/marked.min.js](https://cdn.jsdelivr.net/npm/marked/marked.min.js)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js](https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js)"></script>
+  <!-- 改用更稳的 Cloudflare CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #F8F9FA; --card: #FFFFFF; --navy: #0F172A;
@@ -26,7 +27,6 @@
     }
     .container { max-width: 1080px; margin: 0 auto; }
 
-    /* 顶部三 Tab 导航栏 */
     .nav-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 14px; flex-wrap: wrap;
@@ -78,7 +78,6 @@
     .card.accent-navy { border-top: 3px solid var(--navy); }
     .card-title { font-size: 12px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
 
-    /* Tab 1：每日行情（类谷歌财经 AI 舒适阅读排版） */
     .ai-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
     .ai-tabs { display: flex; gap: 8px; }
     .ai-tab {
@@ -99,7 +98,6 @@
       border-radius: 0 10px 10px 0; margin: 14px 0; font-weight: 600; color: #1E3A8A;
     }
 
-    /* 图表与对比表格 */
     .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .chart-name { font-size: 16px; font-weight: 800; color: var(--navy); }
     .chart-sub { font-size: 12px; color: var(--slate); margin-top: 2px; }
@@ -124,7 +122,6 @@
     .up { color: var(--green); font-weight: 700; }
     .down { color: var(--red); font-weight: 700; }
 
-    /* Tab 2：宏观与期权结构 */
     .cal-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 768px) { .cal-strip { grid-template-columns: repeat(2, 1fr); } }
     .cal-item {
@@ -187,7 +184,6 @@
     .insight-box ul { margin: 0 0 0 18px; }
     .insight-box li { margin-bottom: 6px; }
 
-    /* Tab 3：大咖与 CEO 发声 */
     .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .filter-pill {
       padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -207,7 +203,6 @@
     .r-title-en { font-size: 12px; color: var(--slate); margin-top: 4px; line-height: 1.4; }
     .r-foot { font-size: 12px; color: var(--blue); font-weight: 600; }
 
-    /* 离屏晨报分享图 */
     #shareCardWrap { position: fixed; left: -9999px; top: 0; width: 420px; }
     .share-card {
       width: 420px; background: #FFFFFF; border-radius: 16px; overflow: hidden;
@@ -235,7 +230,6 @@
 </head>
 <body>
 <div class="container">
-  <!-- 顶部三 Tab 导航 -->
   <div class="nav-bar">
     <div class="nav-left">
       <button class="nav-btn active" onclick="switchView('brief', this)">📰 每日行情</button>
@@ -248,7 +242,7 @@
     </div>
   </div>
 
-  <!-- ================= TAB 1：每日行情（极速晨读） ================= -->
+  <!-- TAB 1：每日行情 -->
   <div id="view-brief" class="view-panel active">
     <header>
       <div>
@@ -262,7 +256,6 @@
       </div>
     </header>
 
-    <!-- AI 行情研究正文 -->
     <div class="card accent-navy">
       <div class="ai-header">
         <div class="ai-tabs">
@@ -271,10 +264,9 @@
         </div>
         <div class="ai-meta" id="reportMeta">AI 自动撰稿加载中...</div>
       </div>
-      <div class="md-body" id="macroReportBody">尚未生成 AI 研报：请先在 GitHub Actions 中点击 Run workflow 触发生成。</div>
+      <div class="md-body" id="macroReportBody">正在加载 AI 研报...</div>
     </div>
 
-    <!-- 核心资产同台对比（类谷歌财经） -->
     <div class="card">
       <div class="chart-header">
         <div>
@@ -292,7 +284,6 @@
       <div id="compareTableWrap" class="compare-table-wrap"></div>
     </div>
 
-    <!-- 资产龙虎榜 -->
     <div class="card accent-blue">
       <div class="card-title" id="scoresTitle">今日资产龙虎榜 (Scores on the Doors)</div>
       <div class="scores-grid">
@@ -308,7 +299,7 @@
     </div>
   </div>
 
-  <!-- ================= TAB 2：宏观与期权结构（深度盯盘台） ================= -->
+  <!-- TAB 2：宏观与期权结构 -->
   <div id="view-macro" class="view-panel">
     <header>
       <div>
@@ -318,10 +309,8 @@
       </div>
     </header>
 
-    <!-- 重磅宏观日历倒计时 -->
     <div class="cal-strip" id="calStrip"></div>
 
-    <!-- 温度计 + 四象限剧本与红线 -->
     <div class="macro-top">
       <div class="card accent-red" style="margin-bottom:0;">
         <div class="card-title">宏观与微观风险温度计 (0–10)</div>
@@ -367,7 +356,7 @@
     </div>
   </div>
 
-  <!-- ================= TAB 3：大咖与 CEO 发声（≤ 12 条精华） ================= -->
+  <!-- TAB 3：大咖与 CEO 发声 -->
   <div id="view-radar" class="view-panel">
     <header>
       <div>
@@ -383,7 +372,7 @@
         <div style="font-size:15px;font-weight:800;color:var(--navy);">🧠 AI 每日重磅发声提炼（Top 3–5）</div>
         <div class="ai-meta" id="radarReportMeta">加载中...</div>
       </div>
-      <div class="md-body" id="radarReportBody">尚未生成 AI 提炼：请先在 GitHub Actions 中点击 Run workflow 触发生成。</div>
+      <div class="md-body" id="radarReportBody">正在加载 AI 提炼...</div>
     </div>
 
     <div class="section-title"><span>去重精选动态（中文标题 + 投研标签，点击直达原文）</span></div>
@@ -417,6 +406,24 @@ let currentMacroColor = '#DC2626';
 
 const dayOfWeek = new Date().getDay();
 let currentPeriod = (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekly' : 'daily';
+
+// 内置安全 Markdown 渲染器（即便外部 marked.js 断网也能完整排版）
+function safeMarkdown(text) {
+  if (!text) return '暂无内容';
+  try {
+    if (typeof marked !== 'undefined' && marked.parse) {
+      return marked.parse(text);
+    }
+  } catch (e) {}
+  return String(text)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.*)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+    .replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.*)$/gm, '<li>$1</li>')
+    .replace(/\n/g, '<br>');
+}
 
 const MACRO_CALENDAR = {
   fomc: ['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-12-08'],
@@ -519,40 +526,37 @@ async function loadAll() {
   try {
     const res = await fetch('./data.json?t=' + ts);
     if (res.ok) { globalData = await res.json(); renderAllData(globalData); }
-  } catch (e) {}
+  } catch (e) { console.error(e); }
 
   try {
     const rRes = await fetch('./radar.json?t=' + ts);
     if (rRes.ok) { radarData = await rRes.json(); renderRadar(radarData); }
-  } catch (e) {}
+  } catch (e) { console.error(e); }
 
   try {
     const repRes = await fetch('./reports.json?t=' + ts);
     if (repRes.ok) {
       reportsData = await repRes.json();
       renderReportContent();
-      document.getElementById('radarReportBody').innerHTML = marked.parse(reportsData.daily_radar || '暂无内容');
+      document.getElementById('radarReportBody').innerHTML = safeMarkdown(reportsData.daily_radar || '暂无内容');
       document.getElementById('radarReportMeta').innerText = `AI 提炼时间：${reportsData.radar_updated_at || '--'}`;
     }
-  } catch (e) {}
+  } catch (e) { console.error(e); }
 }
 
 function renderReportContent() {
   if (!reportsData) return;
   if (currentPeriod === 'daily') {
-    document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.daily_macro || '暂无日报');
+    document.getElementById('macroReportBody').innerHTML = safeMarkdown(reportsData.daily_macro || '暂无日报');
     document.getElementById('reportMeta').innerText = `日报更新：${reportsData.daily_updated_at || '--'}`;
   } else {
-    document.getElementById('macroReportBody').innerHTML = marked.parse(reportsData.weekly_flow_show || '暂无周报');
+    document.getElementById('macroReportBody').innerHTML = safeMarkdown(reportsData.weekly_flow_show || '暂无周报');
     document.getElementById('reportMeta').innerText = `周报更新：${reportsData.weekly_updated_at || '--'}（每周五尾盘后自动刷新）`;
   }
 }
 
 function renderCompareChart() {
   if (!globalData || !globalData.charts) return;
-  const ctx = document.getElementById('compareChart').getContext('2d');
-  if (compareChartInstance) compareChartInstance.destroy();
-
   const assets = [
     { key: 'spx', name: '标普 500 (SPX)', color: '#1D4ED8', prefix: '' },
     { key: 'ndx', name: '纳斯达克 100 (NDX)', color: '#0F172A', prefix: '' },
@@ -584,23 +588,7 @@ function renderCompareChart() {
 
   document.getElementById('compareSub').innerText = `${getRangeLabel(compareRange)}归一化涨跌幅对比（起点 = 0%）`;
 
-  compareChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels: dates, datasets: datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
-        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y > 0 ? '+' : ''}${c.parsed.y}%` } }
-      },
-      scales: {
-        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } },
-        y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => (v > 0 ? '+' : '') + v + '%' } }
-      }
-    }
-  });
-
+  // 先渲染表格，确保即便图表库断网也能看到数据
   document.getElementById('compareTableWrap').innerHTML = `
     <table class="compare-table">
       <thead>
@@ -618,6 +606,28 @@ function renderCompareChart() {
       </tbody>
     </table>
   `;
+
+  if (typeof Chart === 'undefined') return;
+  try {
+    const ctx = document.getElementById('compareChart').getContext('2d');
+    if (compareChartInstance) compareChartInstance.destroy();
+    compareChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: { labels: dates, datasets: datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y > 0 ? '+' : ''}${c.parsed.y}%` } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } },
+          y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => (v > 0 ? '+' : '') + v + '%' } }
+        }
+      }
+    });
+  } catch (e) { console.error(e); }
 }
 
 function getPlaybookInfo(d) {
@@ -719,8 +729,8 @@ function renderAllData(d) {
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
   document.getElementById('macroUpdatedAt').innerText = `数据同步：${d.updated_at} ｜ 盯紧信用利差与 Gamma 翻转点`;
   renderMacroCalendar(d.opex);
-  renderCompareChart();
 
+  // 先渲染所有文字、龙虎榜、温度计、四象限和卡片，最后再画图（彻底防雪崩）
   document.getElementById('scoresTitle').innerText = isDaily ? '今日资产龙虎榜 (Daily Scores)' : '本周资产龙虎榜 (Weekly Scores)';
   document.getElementById('topLabel').innerText = isDaily ? '▲ 今日最强 TOP 3' : '▲ 本周最强 TOP 3';
   document.getElementById('bottomLabel').innerText = isDaily ? '▼ 今日最弱 BOTTOM 3' : '▼ 本周最弱 BOTTOM 3';
@@ -772,6 +782,7 @@ function renderAllData(d) {
     </div>
   `).join('');
 
+  renderCompareChart();
   const activeCard = cards.find(c => c.key === currentMacroKey) || cards[0];
   selectMacroChart(activeCard.key, activeCard.label, activeCard.color, document.querySelector('.m-card.active'));
 }
@@ -783,71 +794,74 @@ function selectMacroChart(key, title, color, el) {
   if (el) el.classList.add('active');
   document.getElementById('chartTitle').innerText = title;
 
-  const ctx = document.getElementById('mainChart').getContext('2d');
-  if (mainChartInstance) mainChartInstance.destroy();
-
   document.getElementById('macroRangeSwitch').style.display = (key === 'gex_profile') ? 'none' : 'inline-flex';
   if (key === 'gex_profile' || key === 'spx') renderOptionsInsight();
   else document.getElementById('chartInsight').style.display = 'none';
 
-  if (key === 'gex_profile') {
-    const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
-    const spxNow = globalData.metrics.spx.val;
-    const vixTag = globalData.metrics.spx.is_vix_fallback ? ` ｜ ⚠️ 盘后基于实时 VIX (${globalData.metrics.vix.val}%) 估算` : ' ｜ ✅ 真实期权链 IV';
-    document.getElementById('chartSub').innerText = profile.length
-      ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
-      : '尚未抓取 GEX 分布数据：将在美股尾盘自动抓取出图。';
+  if (typeof Chart === 'undefined') return;
+  try {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    if (mainChartInstance) mainChartInstance.destroy();
+
+    if (key === 'gex_profile') {
+      const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
+      const spxNow = globalData.metrics.spx.val;
+      const vixTag = globalData.metrics.spx.is_vix_fallback ? ` ｜ ⚠️ 盘后基于实时 VIX (${globalData.metrics.vix.val}%) 估算` : ' ｜ ✅ 真实期权链 IV';
+      document.getElementById('chartSub').innerText = profile.length
+        ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
+        : '尚未抓取 GEX 分布数据：将在美股尾盘自动抓取出图。';
+
+      mainChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: profile.map(p => p.strike),
+          datasets: [
+            { label: 'Call GEX (上方阻力 / 正 Gamma)', data: profile.map(p => p.call_gex), backgroundColor: 'rgba(22, 163, 74, 0.78)', borderRadius: 3 },
+            { label: 'Put GEX (下方支撑 / 负 Gamma)', data: profile.map(p => p.put_gex), backgroundColor: 'rgba(220, 38, 38, 0.78)', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: '#64748B', maxRotation: 45 } },
+            y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '亿' } }
+          }
+        }
+      });
+      return;
+    }
+
+    const rawSeries = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
+    const series = rawSeries.slice(-macroRange);
+    const datasets = [{
+      label: title, data: series.map(p => p.value), borderColor: color,
+      backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#16A34A' ? 'rgba(22,163,74,0.07)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)')),
+      borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
+    }];
+
+    let showLegend = false;
+    if (key === 'spx') {
+      const flipVal = globalData.metrics.spx.gamma_flip || globalData.metrics.spx.gamma_flip_proxy;
+      if (flipVal && series.length) {
+        datasets.push({ label: `真实 Gamma 翻转点 (${flipVal})`, data: series.map(() => flipVal), borderColor: '#DC2626', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, fill: false });
+        showLegend = true;
+        document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势 ｜ 红色虚线 = 当前 Gamma 翻转点 (${flipVal})`;
+      } else { document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`; }
+    } else {
+      document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`;
+    }
 
     mainChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: profile.map(p => p.strike),
-        datasets: [
-          { label: 'Call GEX (上方阻力 / 正 Gamma)', data: profile.map(p => p.call_gex), backgroundColor: 'rgba(22, 163, 74, 0.78)', borderRadius: 3 },
-          { label: 'Put GEX (下方支撑 / 负 Gamma)', data: profile.map(p => p.put_gex), backgroundColor: 'rgba(220, 38, 38, 0.78)', borderRadius: 3 }
-        ]
-      },
+      type: 'line',
+      data: { labels: series.map(p => p.date), datasets: datasets },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } } },
-        scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { color: '#64748B', maxRotation: 45 } },
-          y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '亿' } }
-        }
+        plugins: { legend: { display: showLegend, position: 'top', labels: { boxWidth: 14, font: { size: 12 } } } },
+        scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } }, y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } } }
       }
     });
-    return;
-  }
-
-  const rawSeries = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
-  const series = rawSeries.slice(-macroRange);
-  const datasets = [{
-    label: title, data: series.map(p => p.value), borderColor: color,
-    backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#16A34A' ? 'rgba(22,163,74,0.07)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)')),
-    borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
-  }];
-
-  let showLegend = false;
-  if (key === 'spx') {
-    const flipVal = globalData.metrics.spx.gamma_flip || globalData.metrics.spx.gamma_flip_proxy;
-    if (flipVal && series.length) {
-      datasets.push({ label: `真实 Gamma 翻转点 (${flipVal})`, data: series.map(() => flipVal), borderColor: '#DC2626', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, fill: false });
-      showLegend = true;
-      document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势 ｜ 红色虚线 = 当前 Gamma 翻转点 (${flipVal})`;
-    } else { document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`; }
-  } else {
-    document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`;
-  }
-
-  mainChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels: series.map(p => p.date), datasets: datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: showLegend, position: 'top', labels: { boxWidth: 14, font: { size: 12 } } } },
-      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } }, y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } } }
-    }
-  });
+  } catch (e) { console.error(e); }
 }
 
 function renderRadar(r) {
@@ -889,6 +903,7 @@ function setRadarFilter(id) { currentRadarFilter = id; if (radarData) renderRada
 
 async function generateShareCard() {
   if (!globalData) return;
+  if (typeof html2canvas === 'undefined') { showToast('截图组件未加载，请刷新页面重试。'); return; }
   showToast('正在排版生成高清晨报图...');
   const d = globalData, m = d.metrics, s = m.spx || {}, info = getPlaybookInfo(d);
   const usdcnh = m.usdcnh || {}, kweb = m.kweb || {};
