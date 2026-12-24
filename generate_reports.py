@@ -7,25 +7,39 @@ import requests
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = "gemini-3.5-flash-lite"
 
-def call_gemini(prompt, max_retries=3):
+def call_gemini(prompt, use_search=False, max_retries=3):
     if not GEMINI_API_KEY:
         return None
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     headers = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY}
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 8192}
+        "generationConfig": {"temperature": 0.5, "maxOutputTokens": 8192}
     }
+    if use_search:
+        payload["tools"] = [{"google_search": {}}]
+
     for attempt in range(1, max_retries + 1):
         try:
-            r = requests.post(url, headers=headers, json=payload, timeout=60)
+            r = requests.post(url, headers=headers, json=payload, timeout=75)
             if r.status_code == 200:
-                return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                parts = r.json()["candidates"][0]["content"]["parts"]
+                text = "".join(p.get("text", "") for p in parts).strip()
+                if text:
+                    return text
+            # 若联网参数偶发不兼容(400)，自动降级为纯数据模式确保不中断
+            if r.status_code == 400 and use_search:
+                print("Search grounding returned 400, falling back to standard generation.")
+                payload.pop("tools", None)
+                use_search = False
+                continue
             if r.status_code in (429, 500, 503) and attempt < max_retries:
                 time.sleep(10 * attempt)
             else:
+                print(f"Gemini HTTP {r.status_code}: {r.text[:200]}")
                 return None
-        except Exception:
+        except Exception as e:
+            print(f"Gemini error (attempt {attempt}): {e}")
             if attempt < max_retries:
                 time.sleep(10 * attempt)
             else:
@@ -50,24 +64,27 @@ def main():
     reports = load_json("reports.json", {})
     now_utc = datetime.datetime.utcnow()
     now_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    today_date = now_utc.strftime("%Y-%m-%d")
 
     if macro:
         m = macro.get("metrics", {})
         s = m.get("spx", {})
         macro_ctx = f"""
-- 数据时间：{macro.get('updated_at')}｜宏观温度计：{macro.get('thermometer')}/10｜距 OpEx：{macro.get('opex', {}).get('days')} 天 ({macro.get('opex', {}).get('date')})
+- 当前日期：{today_date}（数据时间：{macro.get('updated_at')}）｜宏观温度计：{macro.get('thermometer')}/10｜距 OpEx：{macro.get('opex', {}).get('days')} 天 ({macro.get('opex', {}).get('date')})
 - 信用与利率：HY OAS {m.get('hy_oas', {}).get('val')}% (日变动 {m.get('hy_oas', {}).get('chg_1d')} / 周变动 {m.get('hy_oas', {}).get('chg')})｜10Y 美债 {m.get('us10y', {}).get('val')}% (日 {m.get('us10y', {}).get('chg_1d')} / 周 {m.get('us10y', {}).get('chg')})｜10Y TIPS {m.get('tips10y', {}).get('val')}%｜盈亏平衡通胀 {m.get('be10y', {}).get('val')}%｜2s10s {m.get('s2s10', {}).get('val')}%｜5s30s {m.get('s5s30', {}).get('val')}%
 - 期权微观结构：SPX {s.get('val')} (日 {s.get('chg_1d')}% / 周 {s.get('chg')}%)，真实翻转点 {s.get('gamma_flip') or s.get('gamma_flip_proxy')}，净GEX {s.get('net_gex_100m')}亿美元，Put Wall {s.get('put_wall')} / Call Wall {s.get('call_wall')}，P/C OI {s.get('pc_oi_ratio')}，{'负Gamma高波区' if s.get('neg_gamma') else '正Gamma稳定区'}｜VIX {m.get('vix', {}).get('val')}，VIX/VIX3M = {m.get('vix_ratio', {}).get('val')}
-- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}% / 周 {m.get('brent', {}).get('chg')}%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
+- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}\% / 周 {m.get('brent', {}).get('chg')}\%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
 - 跨境与中国资产：离岸人民币 USD/CNH {m.get('usdcnh', {}).get('val')} (日 {m.get('usdcnh', {}).get('chg_1d')}% / 周 {m.get('usdcnh', {}).get('chg')}%)｜中概互联 KWEB ${m.get('kweb', {}).get('val')} (日 {m.get('kweb', {}).get('chg_1d')}% / 周 {m.get('kweb', {}).get('chg')}%)｜KWEB/NDX 强弱比 {m.get('kweb_ndx', {}).get('val')} (周 {m.get('kweb_ndx', {}).get('chg')}%)
 """
-        daily_prompt = f"""你是华尔街机构宏观策略师。请重点结合【日变动】、期权微观结构与跨境汇率/中概强弱，撰写一份 30 秒可读完的《每日宏观与微观速递》（中文 Markdown，350 字以内，犀利精炼）：
-1. **一句话定调**（用引用块 `>` 写出今日隔夜核心温度）
-2. **隔夜核心异动与跨境流向**（3 条以内要点，点出日变动最大的资产、Gamma 状态及美元/中概强弱）
-3. **今日红线盯盘**（列出最需警惕的 1-2 个关键点位）
+        daily_prompt = f"""你是华尔街机构宏观与期权策略师。请先通过 Google 搜索确认今日（{today_date}）美股交易状态（是否有节假日提前休市或重磅经济数据/政策新闻），再结合以下我私人终端的真实数据，撰写一份极度清晰易读的《每日宏观与微观速递》（中文 Markdown，450 字以内，犀利精炼）：
 
-数据如下：{macro_ctx}"""
-        daily_res = call_gemini(daily_prompt)
+1. **今日盘面与交易提示**：用引用块 `>` 一句话定调（若遇美股休市或提前休市务必点明）。
+2. **核心驱动事件（Why it moved）**：用 2–3 条要点交代驱动隔夜/今日美股、大宗或中概波动的最核心真实催化剂（政策、通胀/经济数据、地缘或巨头动态）。
+3. **跨资产与期权微观背离**：把上述新闻情绪，与我的 SPX Gamma 翻转点/多空墙、信用利差（HY OAS）及跨境汇率/中概（USD/CNH, KWEB）做交叉印证。
+4. **红线与操作纪律**：给出 1–2 个最核心的防守点位与当下操作纪律。
+
+终端数据如下：{macro_ctx}"""
+        daily_res = call_gemini(daily_prompt, use_search=True)
         if daily_res:
             reports["daily_macro"] = daily_res
             reports["daily_updated_at"] = now_str
@@ -76,14 +93,14 @@ def main():
 
         is_weekend = now_utc.weekday() in (4, 5, 6)
         if is_weekend or not is_valid(reports.get("weekly_flow_show")):
-            weekly_prompt = f"""请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格，重点结合【周变动】、期权微观结构与跨境汇率/中概流向撰写本周《私人宏观与微观结构周报》（中文 Markdown）：
+            weekly_prompt = f"""请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识、短句节奏感风格。请先联网检索本周（截至 {today_date}）全球市场最核心的宏观事件与政策催化剂，再重点结合【周变动】、期权微观结构与跨境汇率/中概流向撰写本周《私人宏观与微观结构周报》（中文 Markdown）：
 1. **本周核心一句话（Zeitgeist）**
-2. **本周资产龙虎榜点评（Scores on the Doors，含美股 vs 中概/汇率）**
+2. **本周资产龙虎榜与核心驱动（Scores on the Doors，含美股 vs 中概/汇率及背后催化剂）**
 3. **宏观流动性 vs. 期权微观结构的核心背离（The Biggest Picture）**
 4. **下周关键变盘点位与操作纪律（Levels & Discipline）**
 
-数据如下：{macro_ctx}"""
-            weekly_res = call_gemini(weekly_prompt)
+终端数据如下：{macro_ctx}"""
+            weekly_res = call_gemini(weekly_prompt, use_search=True)
             if weekly_res:
                 reports["weekly_flow_show"] = weekly_res
                 reports["weekly_updated_at"] = now_str
@@ -94,21 +111,22 @@ def main():
         lines = []
         item_count = 0
         for g in radar["groups"]:
-            items = g.get("items", [])[:6]
+            items = g.get("items", [])[:5]
             if items:
                 lines.append(f"【{g['name']}】")
                 for it in items:
-                    lines.append(f"- {it['title']} ({it['source']}, {it['date']})")
+                    title_show = it.get("title_zh") or it["title"]
+                    lines.append(f"- {title_show} ({it['source']}, {it['date']})")
                     item_count += 1
         if item_count > 0:
             radar_ctx = "\n".join(lines)
-            radar_prompt = f"""请从以下过去 7 天抓取的宏观大咖与美股核心 CEO 动态中，剔除花边与低价值资讯，挑出最值得二级市场关注的 3–5 条重磅发声，用中文 Markdown 输出：
+            radar_prompt = f"""请从以下过去 7 天精选的宏观大咖与美股核心 CEO 动态中，挑出最值得二级市场关注的 3–5 条重磅发声，用中文 Markdown 输出：
 - 每条以 `### 序号. 人物（身份）：事件标题` 开头
 - 下面只写两行：**核心动态** + **二级市场影响**（犀利克制）
 
-原始列表如下：
+精选列表如下：
 {radar_ctx}"""
-            radar_res = call_gemini(radar_prompt)
+            radar_res = call_gemini(radar_prompt, use_search=False)
             if radar_res:
                 reports["daily_radar"] = radar_res
                 reports["radar_updated_at"] = now_str
