@@ -7,7 +7,7 @@ import requests
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = "gemini-3.5-flash-lite"
 
-def call_gemini(prompt, use_search=False, max_retries=3):
+def call_gemini(prompt, use_search=False, min_len=80, max_retries=3):
     if not GEMINI_API_KEY:
         return None
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -23,17 +23,27 @@ def call_gemini(prompt, use_search=False, max_retries=3):
         try:
             r = requests.post(url, headers=headers, json=payload, timeout=75)
             if r.status_code == 200:
-                parts = r.json()["candidates"][0]["content"]["parts"]
-                text = "".join(p.get("text", "") for p in parts).strip()
-                if text:
-                    return text
-            # 若联网参数偶发不兼容(400)，自动降级为纯数据模式确保不中断
-            if r.status_code == 400 and use_search:
+                candidates = r.json().get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    # 过滤掉可能存在的内部思考块，只拼接正文
+                    text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+                    if len(text) >= min_len:
+                        return text
+                    print(f"Attempt {attempt}: Output too short ({len(text)} chars): {text!r}")
+                # 若联网模式输出残缺，自动取消联网降级重试，确保生成完整研报
+                if use_search:
+                    print("Search grounding returned truncated output, falling back to standard generation.")
+                    payload.pop("tools", None)
+                    use_search = False
+                    time.sleep(3)
+                    continue
+            elif r.status_code == 400 and use_search:
                 print("Search grounding returned 400, falling back to standard generation.")
                 payload.pop("tools", None)
                 use_search = False
                 continue
-            if r.status_code in (429, 500, 503) and attempt < max_retries:
+            elif r.status_code in (429, 500, 503) and attempt < max_retries:
                 time.sleep(10 * attempt)
             else:
                 print(f"Gemini HTTP {r.status_code}: {r.text[:200]}")
@@ -55,8 +65,8 @@ def load_json(path, default):
             pass
     return default
 
-def is_valid(text):
-    return bool(text) and not str(text).startswith("⚠️")
+def is_valid(text, min_len=80):
+    return bool(text) and len(str(text).strip()) >= min_len and not str(text).startswith("⚠️")
 
 def main():
     macro = load_json("data.json", {})
@@ -73,7 +83,7 @@ def main():
 - 当前日期：{today_date}（数据时间：{macro.get('updated_at')}）｜宏观温度计：{macro.get('thermometer')}/10｜距 OpEx：{macro.get('opex', {}).get('days')} 天 ({macro.get('opex', {}).get('date')})
 - 信用与利率：HY OAS {m.get('hy_oas', {}).get('val')}% (日变动 {m.get('hy_oas', {}).get('chg_1d')} / 周变动 {m.get('hy_oas', {}).get('chg')})｜10Y 美债 {m.get('us10y', {}).get('val')}% (日 {m.get('us10y', {}).get('chg_1d')} / 周 {m.get('us10y', {}).get('chg')})｜10Y TIPS {m.get('tips10y', {}).get('val')}%｜盈亏平衡通胀 {m.get('be10y', {}).get('val')}%｜2s10s {m.get('s2s10', {}).get('val')}%｜5s30s {m.get('s5s30', {}).get('val')}%
 - 期权微观结构：SPX {s.get('val')} (日 {s.get('chg_1d')}% / 周 {s.get('chg')}%)，真实翻转点 {s.get('gamma_flip') or s.get('gamma_flip_proxy')}，净GEX {s.get('net_gex_100m')}亿美元，Put Wall {s.get('put_wall')} / Call Wall {s.get('call_wall')}，P/C OI {s.get('pc_oi_ratio')}，{'负Gamma高波区' if s.get('neg_gamma') else '正Gamma稳定区'}｜VIX {m.get('vix', {}).get('val')}，VIX/VIX3M = {m.get('vix_ratio', {}).get('val')}
-- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}\% / 周 {m.get('brent', {}).get('chg')}\%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
+- 风险资产与大宗：NDX {m.get('ndx', {}).get('val')} (日 {m.get('ndx', {}).get('chg_1d')}% / 周 {m.get('ndx', {}).get('chg')}%，距200日线 {m.get('ndx', {}).get('ma200_dev')}%)｜DXY {m.get('dxy', {}).get('val')} (日 {m.get('dxy', {}).get('chg_1d')}%)｜黄金 ${m.get('gold', {}).get('val')} (日 {m.get('gold', {}).get('chg_1d')}% / 周 {m.get('gold', {}).get('chg')}%)｜布伦特 ${m.get('brent', {}).get('val')} (日 {m.get('brent', {}).get('chg_1d')}% / 周 {m.get('brent', {}).get('chg')}%)｜BTC ${m.get('btc', {}).get('val')} (日 {m.get('btc', {}).get('chg_1d')}% / 周 {m.get('btc', {}).get('chg')}%)
 - 跨境与中国资产：离岸人民币 USD/CNH {m.get('usdcnh', {}).get('val')} (日 {m.get('usdcnh', {}).get('chg_1d')}% / 周 {m.get('usdcnh', {}).get('chg')}%)｜中概互联 KWEB ${m.get('kweb', {}).get('val')} (日 {m.get('kweb', {}).get('chg_1d')}% / 周 {m.get('kweb', {}).get('chg')}%)｜KWEB/NDX 强弱比 {m.get('kweb_ndx', {}).get('val')} (周 {m.get('kweb_ndx', {}).get('chg')}%)
 """
         daily_prompt = f"""你是华尔街机构宏观与期权策略师。请先通过 Google 搜索确认今日（{today_date}）美股交易状态（是否有节假日提前休市或重磅经济数据/政策新闻），再结合以下我私人终端的真实数据，撰写一份极度清晰易读的《每日宏观与微观速递》（中文 Markdown，450 字以内，犀利精炼）：
@@ -84,7 +94,7 @@ def main():
 4. **红线与操作纪律**：给出 1–2 个最核心的防守点位与当下操作纪律。
 
 终端数据如下：{macro_ctx}"""
-        daily_res = call_gemini(daily_prompt, use_search=True)
+        daily_res = call_gemini(daily_prompt, use_search=True, min_len=80)
         if daily_res:
             reports["daily_macro"] = daily_res
             reports["daily_updated_at"] = now_str
@@ -100,7 +110,7 @@ def main():
 4. **下周关键变盘点位与操作纪律（Levels & Discipline）**
 
 终端数据如下：{macro_ctx}"""
-            weekly_res = call_gemini(weekly_prompt, use_search=True)
+            weekly_res = call_gemini(weekly_prompt, use_search=True, min_len=150)
             if weekly_res:
                 reports["weekly_flow_show"] = weekly_res
                 reports["weekly_updated_at"] = now_str
@@ -126,7 +136,7 @@ def main():
 
 精选列表如下：
 {radar_ctx}"""
-            radar_res = call_gemini(radar_prompt, use_search=False)
+            radar_res = call_gemini(radar_prompt, use_search=False, min_len=80)
             if radar_res:
                 reports["daily_radar"] = radar_res
                 reports["radar_updated_at"] = now_str
