@@ -9,7 +9,7 @@ import requests
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = "gemini-3.5-flash-lite"
-MAX_ITEMS_PER_GROUP = 5
+MAX_ITEMS_PER_GROUP = 3  # 4 个分组 × 3 条 = 全站严格不超过 12 条
 
 GROUPS = [
     {
@@ -86,7 +86,6 @@ def fetch_rss(query, max_items=10):
     return items
 
 def fallback_dedup(items, limit=MAX_ITEMS_PER_GROUP):
-    """兜底去重：当 AI 接口不可用时，按英文关键词重合度去重并截断"""
     kept = []
     kept_tokens = []
     for it in items:
@@ -106,7 +105,6 @@ def fallback_dedup(items, limit=MAX_ITEMS_PER_GROUP):
     return kept
 
 def curate_and_translate_group(group_name, raw_items):
-    """用 AI 对单个分组进行：同事件合并去重 + 剔除水文 + 精选 Top 5 + 中文翻译与打标"""
     if not raw_items:
         return []
     if not GEMINI_API_KEY:
@@ -120,7 +118,7 @@ def curate_and_translate_group(group_name, raw_items):
 请你执行严格的“去重与精选”，只保留最有价值的独立事件：
 1. **同事件强制合并**：如果多条新闻都在报道同一位人物的同一场访谈、同一份报告或同一个观点，**只能保留 1 条**（优先选择 Bloomberg、Reuters、CNBC、WSJ、FT 等一线权威媒体，舍弃 Motley Fool、博客等二道贩子）。
 2. **剔除噪音**：删除纯花边、标题党、毫无增量信息的凑数文章。
-3. **数量上限**：最多精选 **{MAX_ITEMS_PER_GROUP} 条**（如果高质量独立事件不足 {MAX_ITEMS_PER_GROUP} 条，宁缺毋滥，不要硬凑）。
+3. **数量上限**：严格精选最多 **{MAX_ITEMS_PER_GROUP} 条**（如果高质量独立事件不足 {MAX_ITEMS_PER_GROUP} 条，宁缺毋滥，不要硬凑）。
 4. **翻译与打标**：将保留下来的新闻翻译为精炼地道的中文标题，并打一个 2-4 字投研标签（如：利多算力、宏观预警、AI基建、偏鹰表态、财报指引、战略动向）。
 
 请严格返回纯 JSON 数组，格式如下：
@@ -204,7 +202,7 @@ def main():
 
     with open("radar.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"Successfully updated radar.json with {total_count} curated items.")
+    print(f"Successfully updated radar.json with {total_count} curated items (max 12).")
 
 if __name__ == "__main__":
     main()
