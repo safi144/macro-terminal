@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>私人宏观与大咖雷达终端</title>
-  <!-- PWA 手机桌面 App 配置 -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -69,7 +68,6 @@
     button.action-btn.secondary { background: var(--blue); }
     button.action-btn:hover { opacity: 0.9; }
 
-    /* 新增：重磅宏观日历倒计时条 */
     .cal-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
     }
@@ -166,10 +164,25 @@
     .badge.amber { background: #FFFBEB; color: #B45309; }
 
     .chart-box { margin-top: 24px; }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .chart-name { font-size: 16px; font-weight: 800; color: var(--navy); }
-    .chart-sub { font-size: 12px; color: var(--slate); }
+    .chart-sub { font-size: 12px; color: var(--slate); margin-top: 2px; }
     .chart-wrap { height: 340px; position: relative; }
+
+    /* 新增：图表周期切换按钮组 */
+    .range-switch { display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px; }
+    .range-btn {
+      border: none; background: transparent; color: var(--slate); font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+    }
+    .range-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* 新增：类谷歌财经多资产对比表格 */
+    .compare-table-wrap { margin-top: 16px; overflow-x: auto; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .compare-table th { text-align: left; padding: 8px 10px; color: var(--slate); font-weight: 700; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .compare-table td { padding: 10px; border-bottom: 1px dashed #F1F5F9; font-weight: 600; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
 
     .insight-box {
       margin-top: 18px; padding: 16px 18px; background: #F8FAFC;
@@ -251,7 +264,6 @@
       </div>
     </header>
 
-    <!-- 重磅宏观事件倒计时条（FOMC / CPI / 非农 / OpEx） -->
     <div class="cal-strip" id="calStrip"></div>
 
     <div class="top-grid">
@@ -292,7 +304,7 @@
     <div class="card accent-navy ai-box">
       <div class="ai-header">
         <div class="ai-tabs">
-          <button class="ai-tab active" id="tab-daily" onclick="switchPeriod('daily')">⚡ 每日宏观速递（日报）</button>
+          <button class="ai-tab active" id="tab-daily" onclick="switchPeriod('daily')">⚡ 每日宏观速递（联网归因）</button>
           <button class="ai-tab" id="tab-weekly" onclick="switchPeriod('weekly')">🔥 《The Flow Show》周报</button>
         </div>
         <div class="ai-meta" id="reportMeta">AI 自动撰稿加载中...</div>
@@ -302,16 +314,25 @@
 
     <div class="section-title">
       <span id="metricsTitle">核心雷达指标（当前显示：今日变动）</span>
-      <span class="hint">👆 点击任意卡片，下方即刻切换走势图或 GEX 筹码分布图</span>
+      <span class="hint">👆 点击任意卡片，下方即刻切换走势图、多资产对比或 GEX 柱状图</span>
     </div>
     <div class="metrics-grid" id="metricsGrid"></div>
 
     <div class="card chart-box">
       <div class="chart-header">
-        <div class="chart-name" id="chartTitle">高收益债信用利差 (HY OAS)</div>
-        <div class="chart-sub" id="chartSub">近 120 个交易日走势</div>
+        <div>
+          <div class="chart-name" id="chartTitle">核心资产同台对比 (SPX / NDX / KWEB / 黄金)</div>
+          <div class="chart-sub" id="chartSub">归一化至 0% 起跑线，一眼看穿全球资金轮动</div>
+        </div>
+        <div class="range-switch" id="rangeSwitch">
+          <button class="range-btn" onclick="setRange(5, this)">5天</button>
+          <button class="range-btn active" onclick="setRange(22, this)">1个月</button>
+          <button class="range-btn" onclick="setRange(63, this)">3个月</button>
+          <button class="range-btn" onclick="setRange(120, this)">6个月</button>
+        </div>
       </div>
       <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+      <div id="compareTableWrap" class="compare-table-wrap" style="display:none;"></div>
       <div id="chartInsight" class="insight-box" style="display:none;"></div>
     </div>
   </div>
@@ -357,11 +378,14 @@ let radarData = null;
 let reportsData = null;
 let currentRadarFilter = 'all';
 let chartInstance = null;
-let currentChartKey = 'hy_oas';
+let currentChartKey = 'compare';
+let currentChartTitle = '🔥 核心资产同台对比 (SPX/NDX/KWEB/黄金)';
+let currentChartColor = '#1D4ED8';
+let currentRange = 22; // 默认展示 1 个月（22 个交易日）
+
 const dayOfWeek = new Date().getDay();
 let currentPeriod = (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekly' : 'daily';
 
-// 2027 全球重磅宏观事件参考日历（自动筛选最近一次并计算倒计时）
 const MACRO_CALENDAR = {
   fomc: ['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-12-08'],
   cpi:  ['2027-01-13','2027-02-10','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-13','2027-11-10','2027-12-14'],
@@ -425,6 +449,15 @@ function switchPeriod(period) {
 
   if (globalData) renderMacro(globalData);
   renderReportContent();
+}
+
+function setRange(days, btn) {
+  currentRange = days;
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (globalData) {
+    selectChart(currentChartKey, currentChartTitle, currentChartColor, document.querySelector('.m-card.active'));
+  }
 }
 
 function fmt(v, suffix='') { return (v === null || v === undefined) ? '--' : v + suffix; }
@@ -693,6 +726,7 @@ function renderMacro(d) {
   const kwebNdx = m.kweb_ndx || {};
 
   const cards = [
+    { key: 'compare', label: '🔥 核心资产同台对比', val: 'SPX/NDX/KWEB/金', sub: '归一化 0% 起跑线，一眼看穿轮动', alert: '多线对比', cls: 'blue', color: '#1D4ED8' },
     { key: 'hy_oas', label: '美国高收益债利差 (HY OAS)', val: fmt(m.hy_oas.val, '%'), sub: `${pLabel}变动 ${fmtChg(getC(m.hy_oas), ' pct')}`, alert: m.hy_oas.val > 3.5 ? '警戒走阔' : '正常', cls: m.hy_oas.val > 3.5 ? 'red' : 'green', color: '#DC2626' },
     { key: 'tips10y', label: '10Y TIPS 实际收益率', val: fmt(m.tips10y.val, '%'), sub: `${pLabel}变动 ${fmtChg(getC(m.tips10y), ' pct')}`, alert: m.tips10y.val > 2.0 ? '高利率压制' : '中性', cls: m.tips10y.val > 2.0 ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'be10y', label: '10Y 盈亏平衡通胀', val: fmt(m.be10y.val, '%'), sub: `10Y 名义美债 ${fmt(m.us10y.val, '%')} (${pLabel}${fmtChg(getC(m.us10y), '')})`, alert: '通胀预期', cls: 'blue', color: '#1D4ED8' },
@@ -700,189 +734,4 @@ function renderMacro(d) {
     { key: 'spx', label: 'SPX 真实 Gamma 区间', val: fmt(m.spx.val), sub: `${flipText}${gexText}`, alert: m.spx.neg_gamma ? '负 Gamma 高波' : '正 Gamma 稳定', cls: m.spx.neg_gamma ? 'red' : 'green', color: '#1D4ED8' },
     { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图与解读`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'vix_ratio', label: 'VIX 期限结构 (VIX/VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)} (${pLabel}${fmtChg(getC(m.vix))})`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green', color: '#DC2626' },
-    { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: `${pLabel} ${fmtChg(getC(m.ndx))}`, cls: getC(m.ndx) >= 0 ? 'green' : 'red', color: '#1D4ED8' },
-    { key: 'usdcnh', label: '离岸人民币 (USD/CNH)', val: fmt(usdcnh.val), sub: `${pLabel}变动：${fmtChg(getC(usdcnh))}`, alert: '跨境汇率锚', cls: getC(usdcnh) > 0 ? 'red' : 'green', color: '#DC2626' },
-    { key: 'kweb', label: '中概互联 (KWEB)', val: '$' + fmt(kweb.val), sub: `${pLabel}变动：${fmtChg(getC(kweb))}`, alert: `${pLabel} ${fmtChg(getC(kweb))}`, cls: getC(kweb) >= 0 ? 'green' : 'red', color: '#16A34A' },
-    { key: 'kweb_ndx', label: '中概/纳指强弱比 (KWEB/NDX)', val: fmt(kwebNdx.val), sub: `比值上升=外资回流中概 ｜ ${pLabel}${fmtChg(getC(kwebNdx))}`, alert: getC(kwebNdx) >= 0 ? '中概占优' : '美股占优', cls: getC(kwebNdx) >= 0 ? 'green' : 'blue', color: '#16A34A' },
-    { key: 'dxy', label: '美元指数 (DXY)', val: fmt(m.dxy.val), sub: `${pLabel}变动：${fmtChg(getC(m.dxy))}`, alert: '流动性尺子', cls: 'blue', color: '#1D4ED8' },
-    { key: 'gold', label: '现货黄金 (Gold)', val: '$' + fmt(m.gold.val), sub: `${pLabel}变动：${fmtChg(getC(m.gold))}`, alert: '货币试金石', cls: 'blue', color: '#D97706' },
-    { key: 'brent', label: '布伦特原油 (Brent)', val: '$' + fmt(m.brent.val), sub: `${pLabel}变动：${fmtChg(getC(m.brent))}`, alert: '地缘通胀阀', cls: 'blue', color: '#DC2626' },
-    { key: 'btc', label: '比特币 (BTC)', val: '$' + fmt(m.btc.val), sub: `${pLabel}变动：${fmtChg(getC(m.btc))}`, alert: '流动性晴雨表', cls: 'blue', color: '#1D4ED8' }
-  ];
-
-  document.getElementById('metricsGrid').innerHTML = cards.map(c => `
-    <div class="m-card ${c.key === currentChartKey ? 'active' : ''}" onclick="selectChart('${c.key}', '${c.label}', '${c.color}', this)">
-      <div class="m-label"><span>${c.label}</span><span class="badge ${c.cls}">${c.alert}</span></div>
-      <div class="m-val">${c.val}</div>
-      <div class="m-sub">${c.sub}</div>
-    </div>
-  `).join('');
-
-  const activeCard = cards.find(c => c.key === currentChartKey) || cards[0];
-  selectChart(activeCard.key, activeCard.label, activeCard.color, document.querySelector('.m-card.active'));
-}
-
-function selectChart(key, title, color, el) {
-  if (!globalData) return;
-  currentChartKey = key;
-  document.querySelectorAll('.m-card').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  document.getElementById('chartTitle').innerText = title;
-
-  const ctx = document.getElementById('mainChart').getContext('2d');
-  if (chartInstance) chartInstance.destroy();
-
-  if (key === 'gex_profile' || key === 'spx') {
-    renderOptionsInsight();
-  } else {
-    document.getElementById('chartInsight').style.display = 'none';
-  }
-
-  if (key === 'gex_profile') {
-    const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
-    const spxNow = globalData.metrics.spx.val;
-    const vixTag = globalData.metrics.spx.is_vix_fallback
-      ? ` ｜ ⚠️ 盘后基于实时 VIX (${globalData.metrics.vix.val}%) 估算`
-      : ' ｜ ✅ 真实期权链 IV';
-    document.getElementById('chartSub').innerText = profile.length
-      ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
-      : '尚未抓取 GEX 分布数据：将在美股尾盘自动抓取出图。';
-
-    chartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: profile.map(p => p.strike),
-        datasets: [
-          { label: 'Call GEX (上方阻力 / 正 Gamma)', data: profile.map(p => p.call_gex), backgroundColor: 'rgba(22, 163, 74, 0.78)', borderRadius: 3 },
-          { label: 'Put GEX (下方支撑 / 负 Gamma)', data: profile.map(p => p.put_gex), backgroundColor: 'rgba(220, 38, 38, 0.78)', borderRadius: 3 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 12 } } } },
-        scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { color: '#64748B', maxRotation: 45 } },
-          y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '亿' } }
-        }
-      }
-    });
-    return;
-  }
-
-  const series = (globalData.charts && globalData.charts[key]) ? globalData.charts[key] : [];
-  const datasets = [{
-    label: title,
-    data: series.map(p => p.value),
-    borderColor: color,
-    backgroundColor: color === '#DC2626' ? 'rgba(220,38,38,0.06)' : (color === '#16A34A' ? 'rgba(22,163,74,0.07)' : (color === '#D97706' ? 'rgba(217,119,6,0.08)' : 'rgba(29,78,216,0.06)')),
-    borderWidth: 2, pointRadius: 0, fill: true, tension: 0.2
-  }];
-
-  let showLegend = false;
-  if (key === 'spx') {
-    const flipVal = globalData.metrics.spx.gamma_flip || globalData.metrics.spx.gamma_flip_proxy;
-    if (flipVal && series.length) {
-      datasets.push({
-        label: `真实 Gamma 翻转点 (${flipVal})`,
-        data: series.map(() => flipVal),
-        borderColor: '#DC2626', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, fill: false
-      });
-      showLegend = true;
-      document.getElementById('chartSub').innerText = `近 120 个交易日走势 ｜ 红色虚线 = 当前 Gamma 翻转点 (${flipVal})`;
-    } else {
-      document.getElementById('chartSub').innerText = '近 120 个交易日走势';
-    }
-  } else {
-    document.getElementById('chartSub').innerText = '近 120 个交易日走势';
-  }
-
-  chartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels: series.map(p => p.date), datasets: datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: showLegend, position: 'top', labels: { boxWidth: 14, font: { size: 12 } } } },
-      scales: {
-        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#64748B' } },
-        y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } }
-      }
-    }
-  });
-}
-
-function renderRadar(r) {
-  document.getElementById('radarUpdatedAt').innerText = `过去 7 天动态自动巡检 · 最后更新：${r.updated_at}`;
-  const filters = [{ id: 'all', name: '全部动态' }].concat(r.groups.map(g => ({ id: g.id, name: `${g.name} (${g.items.length})` })));
-  document.getElementById('radarFilters').innerHTML = filters.map(f =>
-    `<div class="filter-pill ${f.id === currentRadarFilter ? 'active' : ''}" onclick="setRadarFilter('${f.id}')">${f.name}</div>`
-  ).join('');
-
-  let items = [];
-  r.groups.forEach(g => {
-    if (currentRadarFilter === 'all' || currentRadarFilter === g.id) {
-      g.items.forEach(it => items.push({ ...it, groupName: g.name }));
-    }
-  });
-
-  if (!items.length) {
-    document.getElementById('radarList').innerHTML = '<div class="sub">该分组过去 7 天暂无新抓取到的公开访谈或报道。</div>';
-    return;
-  }
-
-  document.getElementById('radarList').innerHTML = items.map(it => {
-    const tagBadge = it.tag ? `<span class="badge amber">${it.tag}</span>` : '';
-    const mainTitle = it.title_zh ? it.title_zh : it.title;
-    const subTitle = it.title_zh ? `<div class="r-title-en">${it.title}</div>` : '';
-    return `
-      <a class="r-card" href="${it.link}" target="_blank" rel="noopener">
-        <div>
-          <div class="r-meta">
-            <div class="r-badges">
-              <span class="badge blue">${it.groupName}</span>
-              ${tagBadge}
-            </div>
-            <span>${it.source} · ${it.date}</span>
-          </div>
-          <div class="r-title" style="margin-top:10px;">${mainTitle}</div>
-          ${subTitle}
-        </div>
-        <div class="r-foot">阅读原文 / 访谈报道 →</div>
-      </a>
-    `;
-  }).join('');
-}
-
-function setRadarFilter(id) {
-  currentRadarFilter = id;
-  if (radarData) renderRadar(radarData);
-}
-
-function copyFlowShowPrompt() {
-  if (!globalData) return;
-  const d = globalData, m = d.metrics;
-  const flip = m.spx.gamma_flip ? `真实翻转点 ${m.spx.gamma_flip}` : `20D近似 ${m.spx.gamma_flip_proxy}`;
-  const modeStr = currentPeriod === 'daily' ? '【今日隔夜复盘】' : '【本周深度周报】';
-  const usdcnh = m.usdcnh || {}, kweb = m.kweb || {}, kn = m.kweb_ndx || {};
-  const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识风格，结合以下最新数据为我做${modeStr}深度点评：
-- 数据时间：${d.updated_at}｜温度计：${d.thermometer}/10｜距 OpEx：${d.opex.days}天 (${d.opex.date})
-- 信用与利率：HY OAS ${m.hy_oas.val}% (日 ${m.hy_oas.chg_1d} / 周 ${m.hy_oas.chg})｜10Y 美债 ${m.us10y.val}% (日 ${m.us10y.chg_1d} / 周 ${m.us10y.chg})｜10Y TIPS ${m.tips10y.val}%｜盈亏平衡通胀 ${m.be10y.val}%｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
-- 期权微观结构：SPX ${m.spx.val} (日 ${m.spx.chg_1d}% / 周 ${m.spx.chg}%)，${flip}，净GEX ${m.spx.net_gex_100m}亿美元，Put Wall ${m.spx.put_wall} / Call Wall ${m.spx.call_wall}，P/C OI ${m.spx.pc_oi_ratio}，处于${m.spx.neg_gamma ? '负Gamma高波区' : '正Gamma稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
-- 风险资产与大宗：NDX ${m.ndx.val} (日 ${m.ndx.chg_1d}% / 周 ${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜DXY ${m.dxy.val}｜黄金 $${m.gold.val} (日 ${m.gold.chg_1d}% / 周 ${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (日 ${m.brent.chg_1d}% / 周 ${m.brent.chg}%)｜BTC $${m.btc.val} (日 ${m.btc.chg_1d}% / 周 ${m.btc.chg}%)
-- 跨境与中国资产：离岸人民币 USD/CNH ${usdcnh.val} (日 ${usdcnh.chg_1d}% / 周 ${usdcnh.chg}%)｜中概互联 KWEB $${kweb.val} (日 ${kweb.chg_1d}% / 周 ${kweb.chg}%)｜KWEB/NDX 强弱比 ${kn.val} (周 ${kn.chg}%)`;
-  navigator.clipboard.writeText(prompt).then(() => showToast(`已复制${modeStr}完整数据包！`));
-}
-
-function copyRadarPrompt() {
-  if (!radarData) return;
-  let lines = ['请帮我深度解读以下大咖与 CEO 动态：\n'];
-  radarData.groups.forEach(g => {
-    lines.push(`【${g.name}】`);
-    g.items.slice(0, 6).forEach(it => lines.push(`- ${it.title_zh || it.title} (${it.source}, ${it.date})`));
-  });
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制大咖与 CEO 动态列表！'));
-}
-
-loadAll();
-</script>
-</body>
-</html>
+    { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val
