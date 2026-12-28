@@ -51,9 +51,8 @@ def get_yf_data(ticker, period="1y", decimals=2):
         chg_1d = round((latest - prev_1d) / prev_1d * 100, 2) if prev_1d else 0.0
         chg_5d = round((latest - prev_5d) / prev_5d * 100, 2) if prev_5d else 0.0
         ma200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else None
-        ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else latest
         history = [{"date": d.strftime("%Y-%m-%d"), "value": round(float(v), decimals)} for d, v in close.items()]
-        return round(latest, decimals), chg_1d, chg_5d, {"ma200": round(ma200, decimals) if ma200 else None, "ma20": round(ma20, decimals)}, history
+        return round(latest, decimals), chg_1d, chg_5d, {"ma200": round(ma200, decimals) if ma200 else None}, history
     except Exception as e:
         print(f"YF error {ticker}: {e}")
         return None, None, None, {}, []
@@ -89,6 +88,7 @@ def bs_gamma(S, K, T, r, sigma):
     return nd1 / (S * sigma * sqrt_t)
 
 def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045, vix_iv=0.18):
+    """基于 SPY 期权公开未平仓量(OI)的静态假设模型（Call=+Gamma, Put=-Gamma），非做市商真实持仓"""
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -242,7 +242,7 @@ def main():
     s5s30 = round(us30y - us5y, 2) if (us30y is not None and us5y is not None) else None
 
     ndx, ndx_1d, ndx_5d, ndx_ma, ndx_hist = get_yf_data("^NDX")
-    spx, spx_1d, spx_5d, spx_ma, spx_hist = get_yf_data("^GSPC")
+    spx, spx_1d, spx_5d, _, spx_hist = get_yf_data("^GSPC")
     dxy, dxy_1d, dxy_5d, _, dxy_hist = get_yf_data("DX-Y.NYB")
     gold, gold_1d, gold_5d, _, gold_hist = get_yf_data("GC=F")
     brent, brent_1d, brent_5d, _, brent_hist = get_yf_data("BZ=F")
@@ -250,7 +250,6 @@ def main():
     vix, vix_1d, vix_5d, _, vix_hist = get_yf_data("^VIX")
     vix3m, _, _, _, vix3m_hist = get_yf_data("^VIX3M")
 
-    # 新增跨境桥梁：离岸人民币 USD/CNH、中概互联 KWEB、KWEB/NDX 相对强弱比
     usdcnh, usdcnh_1d, usdcnh_5d, _, usdcnh_hist = get_yf_data("USDCNH=X", decimals=4)
     if usdcnh is None:
         usdcnh, usdcnh_1d, usdcnh_5d, _, usdcnh_hist = get_yf_data("CNY=X", decimals=4)
@@ -271,7 +270,7 @@ def main():
         old_spx = old_data.get("metrics", {}).get("spx", {})
         old_prof = old_data.get("charts", {}).get("gex_profile", [])
         if old_prof:
-            print("Options fetch failed; preserving previous valid GEX profile and walls.")
+            print("Options fetch failed; preserving previous valid GEX snapshot.")
             opt = {
                 "gamma_flip": old_spx.get("gamma_flip"),
                 "net_gex_100m": old_spx.get("net_gex_100m"),
@@ -284,10 +283,9 @@ def main():
         else:
             opt = {}
 
-    gamma_flip_proxy = spx_ma.get("ma20") if spx_ma else None
-    real_flip = opt.get("gamma_flip")
-    active_flip = real_flip if real_flip is not None else gamma_flip_proxy
-    in_neg_gamma = (spx < active_flip) if (spx and active_flip) else False
+    # 彻底移除 20 日均线替代逻辑：无期权估算值时保持 None
+    est_flip = opt.get("gamma_flip")
+    in_neg_gamma = (spx < est_flip) if (spx is not None and est_flip is not None) else None
     opex_date, opex_days = get_next_opex()
 
     score = 5.0
@@ -295,7 +293,7 @@ def main():
         score += 1.5 if hy_oas > 4.0 else (0.8 if hy_oas > 3.5 else -0.8)
     if vix_ratio:
         score += 1.5 if vix_ratio > 1.0 else (0.5 if vix_ratio > 0.92 else -0.5)
-    if in_neg_gamma:
+    if in_neg_gamma is True:
         score += 1.0
     if tips10y and tips10y > 2.1:
         score += 0.8
@@ -336,8 +334,7 @@ def main():
                 "val": spx,
                 "chg_1d": spx_1d,
                 "chg": spx_5d,
-                "gamma_flip": real_flip,
-                "gamma_flip_proxy": gamma_flip_proxy,
+                "gamma_flip": est_flip,
                 "net_gex_100m": opt.get("net_gex_100m"),
                 "call_wall": opt.get("call_wall"),
                 "put_wall": opt.get("put_wall"),
@@ -375,7 +372,7 @@ def main():
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Successfully updated data.json (with China cross-border bridge) | GEX bins:", len(opt.get("gex_profile", [])))
+    print("Successfully updated data.json | GEX bins:", len(opt.get("gex_profile", [])))
 
 if __name__ == "__main__":
     main()
