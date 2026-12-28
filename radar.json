@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 21:19 UTC",
+  "updated_at": "2026-12-28 02:50 UTC",
   "groups": [
     {
       "id": "macro",
@@ -7,7 +7,7 @@
       "items": [
         {
           "title": "59% of Fund Managers Now Expect a Soft Landing. Bank of America Thinks That's a Reason to Worry.",
-          "title_zh": "美银：59%基金经理预期软着陆反而是市场的一大隐患",
+          "title_zh": "美银：近六成基金经理预期软着陆，过度乐观反成市场隐忧",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNSG41MkdxRjd0ZUxfT0FMeVhIMTZFV3RVT2ZLX3NfMWxBOGxkQzN5TncwdmVSUUNGZGxJVFRYSEo2TEVBOEphWkh1X3FIbDhldk04aHRJYVhxQ0JWZUx6TzZ2OXFiSnF3bXhBUW1ESFdBd3RuWlFRSUI2bFFFWGR1em93eEI3UVJILVpLUDR1R184OUV5R2M2R2lWQ0ZnWGVRM3lGeUxJaWdjc3l5TjVzODVtUHNOcGJyenZheDctRTBRSGxhdzRnX196c2NrTHVBeXc?oc=5",
           "source": "24/7 Wall St.",
@@ -15,19 +15,19 @@
         },
         {
           "title": "Opinion: The AI Trade “Simultaneously Demands Higher Rates” by Driving Inflation, per Luke Gromen. Meta and Microsoft’s Build Gets Pricier",
-          "title_zh": "卢克·格罗门：AI交易推高通胀并同步要求更高利率，Meta与微软基建成本攀升",
+          "title_zh": "卢克·格罗门：AI浪潮推高通胀并倒逼更高利率，巨头基建成本剧增",
           "tag": "AI基建",
           "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOMW1weVhSb1VCUldrRjQ1QnFfVjZKNWJ6SVZqUmxPMXZaS250T29NNklIVk14cl9STUpEc05zNDNTSlBVRC1UNTFqdkVZaF9ndDI2Tmp5VkpEZzhNM1dibjdMRjlOaWl1b2paSUQtY056LW9MSGpOYXRtRVpBeGVtZ1hMaG9SZlpYR0ZGWlozaVNzTFN6Q0RzaHM1UWJJZ2lIZVhtSWFNQ2RXZVByNkttczdDU3hHa29fbzlnaEhPbVktNGxVNzNXdEJrRV81akNaZ2VoWWNob0ZnNkZMOGhINDdsR1BYR3RxQ1phUFVxMA?oc=5",
           "source": "TIKR.com",
           "date": "Tue, 22 Dec 2026"
         },
         {
-          "title": "BofA Anaylst Says He Sees Buying Opportunity After Global Stock Market Rout",
-          "title_zh": "美银分析师：全球股市暴跌后孕育着新的买入良机",
-          "tag": "市场策略",
-          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPenB4bTBaSWt5TUl0UmJyc1BIXzRIcTdjOEw1em9WNzJOLW5IZnM2Nk90V2lpZEVNMTJyY1pmVUp5b3h2X2JSb0pRdkk5WkxUNFEwX3p1ck9Cei1Oa1hpUzAxdV9MOGxUWVIyWGF0ZUtHVHRXQUVHZ0pDWk82UGJyZnpzN2Z3N2c?oc=5",
-          "source": "International Business Times",
-          "date": "Mon, 21 Dec 2026"
+          "title": "Bitcoin Price Prediction: BTC Faces Potential $10,000 Move as $45K–$48K Range Tightens",
+          "title_zh": "比特币价格预测：4.5万至4.8万美元区间收窄，面临大幅变盘风险",
+          "tag": "加密市场",
+          "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBNN1BrY0tFdE5QcmliSWJuQ0dUdjRNZ003ZTBjY05rV0dHdWJ6WUFBUVBkSHNtQVppQ2RUVnJPelpHUlV5UkxGUl9XcVZsZjgyeGJ2SkloaVc?oc=5",
+          "source": "Cryptonews.net",
+          "date": "Thu, 24 Dec 2026"
         }
       ]
     },
@@ -36,27 +36,27 @@
       "name": "原装创始人",
       "items": [
         {
-          "title": "Nvidia CEO Jensen Huang Says He’s ‘100% Back,’ Commits to Prevent Chip Smuggling",
-          "title_zh": "英伟达CEO黄仁勋表态已百分之百回归并承诺防范芯片走私",
-          "tag": "战略动向",
-          "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPbGFueW5sUXk3NkN0cjh1RmFjRmRCUmlMZWRNV1FydTREdEt0alh4YWdRMFpuczdiZ3BqbjRLd2JGX3d4c2sxdE42VEZQTjBndHdDMG9sSmRwSmktY0ZpZXBEX3FCQ25NSXBiZGQ1eXBXVVZnamxOOUJlM3d3bjBDOUxGZUwxcjV3VFh0UHhCSnktbzUtNzMyaGNWb2piLXhBdjEtWg?oc=5",
-          "source": "WSJ",
-          "date": "Tue, 22 Dec 2026"
-        },
-        {
           "title": "Jensen Huang Says Nvidia Created Succession Plan for Emergencies",
-          "title_zh": "英伟达已针对紧急情况制定管理层接班计划",
-          "tag": "公司治理",
+          "title_zh": "英伟达CEO黄仁勋表示已为应对紧急情况制定接班人计划",
+          "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOX3hxTXY1U2ZBN2tTOUtYZ0lCTHV4RWZpVDNhZ3pXNDBaeVFDV2ZrU3BBS1Q3al9uUDU5eHhsN0FoWlUyZ2JrS00yYjhadnpIMFk5TDlEcWJEYldCS0FWVkh1N09oOHBVR1pycGlJbmF4Rld3WFdCWDdlYUdHaGh1dlY0VjNYc0JERnR5aVowLW9CT1p6TFE1ejRRY19EbkpsZjhqS0RUWlNZYnJVWjE3a2JjeTVfZw?oc=5",
           "source": "Bloomberg.com",
           "date": "Tue, 22 Dec 2026"
         },
         {
-          "title": "Cloudflare says cyberattack help requests rose 3,000% as AI attacks surge",
-          "title_zh": "受AI攻击激增驱动 Cloudflare网络安全求助请求暴增3000%",
-          "tag": "行业趋势",
-          "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPeVNUemlfcnlOUUgzTHNJcGFIVE9jU1hscDliSWtfdHFEdGJnT2xkbVdrWkg0c0N4bHNNdWZ2RzJPM3hGdDdPcHJlMWM1UWhOTW9ackM3a2x0bTFGVzFlMF9rTlFwbUYzVm1FZ3FPbDRqX0p3STY2V2NOY1laWWVDb0pKSzhyMXg1dGdLSTd6V28?oc=5",
-          "source": "AOL.co.uk",
+          "title": "How Anthropic CEO Dario Amodei Uses Claude to Make Company Decisions",
+          "title_zh": "Anthropic CEO Dario Amodei谈如何利用Claude辅助公司决策",
+          "tag": "AI基建",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPZXpZSHBoRFdBeVdRTXdjWVhCZ2w1MmhLVFV3endONlpzZ21zSjg4anQ2YUNpRHlmaEcyLVNTdHU4T1JCTmloX3JCOEY1TWR4NUZJZGY4SHd5czVLQ29faldvMk02U184TFlvODhpZTY4WWFBSjc0eGxvYzdSeFJtREVkQ3pvX0d6cjFhNUJEWHFwQ2k0VnVRN1ByZldmMkI2SXRxLTVlcw?oc=5",
+          "source": "Business Insider",
+          "date": "Sun, 27 Dec 2026"
+        },
+        {
+          "title": "Cloudflare reports 3,000% spike in cyberattack help as AI-driven threats rise",
+          "title_zh": "受AI驱动的网络攻击激增，Cloudflare应急协助请求暴增30倍",
+          "tag": "网络安全",
+          "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOX1NYLXNQaGlqNUJUeFFSeDZKeThTWDJpUjEycHZHbTlJU1UtZExaSUFMY2FfM05aRFNKUkNWSjlmUVZKcldTVElOWXdMcWQ4cDkzck1GTGtuN1lOWGRWZGRWbzBpUkt1MGplQjRUMHZUMmdqcmlOTVdaem9BWGFfY1drMkxKTTE2RC1WZHFwS3Bob2dNTHhHYmZDT3l5eC1vbS1GRA?oc=5",
+          "source": "FlipItMoney",
           "date": "Thu, 24 Dec 2026"
         }
       ]
@@ -67,15 +67,15 @@
       "items": [
         {
           "title": "Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks",
-          "title_zh": "微软CEO纳德拉警告AI可能对网络防御构成“永久性税收”并呼吁降低防守成本",
-          "tag": "AI基建",
+          "title_zh": "微软CEO纳德拉警告：AI发展或将给全球网络防御带来“永久税”负担",
+          "tag": "安全隐患",
           "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOOXI3SzNoanBqdXBSem5vR0Rtb0ZJaHdyOWtIcmZxNmFCV21mWVNEUTFnaFItejBQX1hjOHhVTnFlbWlfODNKWW9Zd29DcUJGd0xWWTZGZS01VkN1N0hCalhUWi1memRsZVlQYVdiUFpCZThENmdweDFBYWZMSjkxTWNGZ0xFenNzd3Z30gGQAUFVX3lxTE9ZNFpqc0d0UVI1YmtpZ3c0V0k0TFQxVGpYNE4yQy1MRDE2YVI2OGF6YWFHeWtKeXp1U3hRaVdZM19LMDEzcE5QdWVLS2RQLWRQRnU1a056Z2xxYkN2Q1U0bmZ4SG9UX2lSX28zMzRaYlFzNjZteUdRNjJxY09KdUNDb0FLY01aZFdNVllBejd0eg?oc=5",
           "source": "CNBC",
           "date": "Mon, 21 Dec 2026"
         },
         {
           "title": "Apollo’s Marc Rowan Is Moving Firm Beyond ‘Eat-What-You-Kill’ Paychecks",
-          "title_zh": "阿波罗全球管理公司CEO马克·罗温推动薪酬机制转型",
+          "title_zh": "阿波罗全球管理CEO Marc Rowan推动薪酬改革，告别纯业绩提成模式",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOVXR4VVJaY19EQ2Z0UTd1eE4zRmtmaUdyTGtxWVlBNjdzTUZRWFg3cWpOcGltREt5Zl8wUGg5MU9QZlQzNXpzdllHdlBISGpqY2dpTU92YXVJVnlzbFc1aDNpaHBZLWFxM18tM29LWFV0VGsyb0QyQVhXZUQyeWNEaHNNLVE5TWNObzZZVlB6bjN5NlBGRG90dENaNFA4dEZQazM2QmZ1bTNpUWNvS3VveTJsdw?oc=5",
           "source": "Bloomberg.com",
@@ -83,7 +83,7 @@
         },
         {
           "title": "Dealmakers Hit $5 Trillion for Only Second Time",
-          "title_zh": "全球并购交易额史上第二次突破5万亿美元大关",
+          "title_zh": "全球并购交易额突破5万亿美元，创下历史第二高纪录",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPNi1FQ1pRSWxNdUhRdm1lRDNkNHBGMjVQemtSRWRkSGVlQ1lCVjJuQjBOQ3V3dUE1QUFVdUFGRUhJLVlCamV2cDY1Y2lMSGRXOTFPbGQxREpIZkNnX2dtNUNiOWsxR2E5QkxXZGRWamVSR0tGRUxqVk1veWJhQjc1blVER3lTLUlkNGxyU1hDemxxT0E0S3h0dnk3RmFJQkgtRUE?oc=5",
           "source": "Bloomberg.com",
@@ -96,28 +96,28 @@
       "name": "守护者",
       "items": [
         {
-          "title": "Tim Cook Calls It 'A Proud Milestone' as Apple Starts Assembling Mac Minis in Houston Under Its $600 Billion U.S. Commitment",
-          "title_zh": "苹果开始在休斯顿组装Mac Mini，蒂姆·库克称这是美国6000亿美元投资承诺的重要里程碑",
+          "title": "Greg Abel’s First Year Running Berkshire Hathaway Has Turned $1,000 Into More Than $1,100, Well Ahead of the S&P 500",
+          "title_zh": "伯克希尔-哈撒韦新帅格雷格·阿贝尔上任首年业绩跑赢标普500",
           "tag": "战略动向",
-          "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQU0ZnRmhPT2hjS2RYWkZUVndDVjJWTFlycGc2SWdNMzVxbEdVajQ2MEhCRl9PNEwwY3F1cVBHT2JZYU1xbFlJdmZ3S0wxRENmTDZhbnpCX0MxcVdENDFYWjRqVTVtNUtQaWM5WHlFS0dPZVpUVW1wNFZaTEtBd3duczNNSElSV0VYZkp6Ymhhajd5S1ZSa2xnQ0J4Z2dlVHA2c0Qwb25oc2pQTFV6Y0Q5THNRcXBhM084c2dXTDFobzE4OWk1cGFZUG1KM3VOUm1qQ1lER3E1ZUdoTE8zNjZQbF9jcXRZcE1HaW1jUzRCb3BSZDRkc2s0?oc=5",
-          "source": "24/7 Wall St.",
-          "date": "Sat, 19 Dec 2026"
+          "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOSTVoM0tscVhnMGZKMTc0cVFHajhWbU15Um9UN1gyLVlvT1BsRm01V093WGhXYjgwNmtYNFpIU0c3RlU5NzhfeFhTU2N2VUFnUUZhVFBPTEM2anMtcFlDNWQtZkVNRVNEdlNYcmNXYzE2VDZEazhfSk9IMTBraTgxcGNmYm1SaElsRWc3dlI4aWpiS0ZUOUZnRENrZDRpM1k?oc=5",
+          "source": "Yahoo Finance",
+          "date": "Sun, 27 Dec 2026"
         },
         {
           "title": "Chase's Jamie Dimon warns 10% credit card rate cap could shut people out",
-          "title_zh": "摩根大通CEO杰米·戴蒙警告称，10%的信用卡利率上限可能会将消费者挡在金融服务门外",
+          "title_zh": "摩根大通CEO杰米·戴蒙警告称10%信用卡利率上限将把消费者挡在门外",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNM09jV2JsWFlXLUExTUtFdG4yeWtOOEZGUFdTaW5yRUliYXhKRlkwMXZiVkY5WjJjVTU5cXJXWkxCWUtUU0FWa1phOEdTcks5N3k5OXJZZjBNeDYweUlCY29jR1hqUHVSYkQtR1AtYWExVXFMOWs2cHFsLXI1RGVMRm5xRkhFRUNqc0hISFMtZjRWME12TUdIZUlWNVVpZ0VpdDh0MUFHWUxnVnY0VkpN?oc=5",
           "source": "Dallas News",
           "date": "Tue, 22 Dec 2026"
         },
         {
-          "title": "Costco is slashing prices on these popular items thanks to a massive tariff windfall",
-          "title_zh": "得益于巨额关税退税，Costco宣布大幅下调多款热门商品价格",
+          "title": "Costco gets $489M in tariff refunds. Here's what's cheaper",
+          "title_zh": "好市得获得4.89亿美元关税退税并计划进一步降价回馈会员",
           "tag": "财报指引",
-          "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeDdJdlJjazNudUlXWmtJY2tkVVRpUTFKVk92anNMemVlOUpjQmdBd050YWdoNWszS1JTV2R2OUpiTmtxTWJhTmtqZEFWdWFycGlWazdWLU9vOXRueFZrZTRFR0hoWWVoNFhQNng5d1FrTC13d0g5SV9SeEd2NUN3VzRDYmI0Y2I3N3JqdEpmbXhyWkhjbWRMandOSmdXR1lrSmNBTGZJT3BoTy1WM3hn?oc=5",
-          "source": "New York Post",
-          "date": "Sun, 20 Dec 2026"
+          "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1tbTktcWNmOXF1c044QmtYWnNWR1daNW9QZHZ3aVBZSnFuOUl6YXBGbER6X0trNE1QQXJXenpFbC02Qi1JZXhiNllYYVgyVUxKdXNnQ0t5cU9qWjBIVHc4YTF4RHFleElCazF2a3lBZERzQQ?oc=5",
+          "source": "Raleigh News & Observer",
+          "date": "Tue, 22 Dec 2026"
         }
       ]
     }

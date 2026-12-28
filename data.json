@@ -1,16 +1,12 @@
 {
-  "updated_at": "2026-12-25 21:19 UTC",
+  "updated_at": "2026-12-28 02:50 UTC",
   "thermometer": 6.8,
   "opex": {
     "date": "2027-01-15",
-    "days": 21
+    "days": 18
   },
   "scores_daily": {
     "top": [
-      {
-        "name": "现货黄金",
-        "chg": 0.78
-      },
       {
         "name": "标普 500",
         "chg": 0.71
@@ -18,80 +14,84 @@
       {
         "name": "中概互联 (KWEB)",
         "chg": 0.67
+      },
+      {
+        "name": "纳斯达克 100",
+        "chg": 0.5
       }
     ],
     "bottom": [
       {
-        "name": "美元指数 (DXY)",
-        "chg": -0.29
-      },
-      {
         "name": "布伦特原油",
-        "chg": 0.17
+        "chg": -2.63
       },
       {
         "name": "比特币 (BTC)",
-        "chg": 0.49
+        "chg": -1.72
+      },
+      {
+        "name": "现货黄金",
+        "chg": -0.81
       }
     ]
   },
   "scores_weekly": {
     "top": [
       {
-        "name": "比特币 (BTC)",
-        "chg": 6.51
-      },
-      {
         "name": "中概互联 (KWEB)",
         "chg": 3.58
       },
       {
         "name": "标普 500",
         "chg": 3.26
+      },
+      {
+        "name": "纳斯达克 100",
+        "chg": 2.18
       }
     ],
     "bottom": [
       {
+        "name": "布伦特原油",
+        "chg": -1.79
+      },
+      {
         "name": "现货黄金",
-        "chg": -2.35
+        "chg": -1.65
       },
       {
         "name": "美元指数 (DXY)",
-        "chg": 0.01
-      },
-      {
-        "name": "布伦特原油",
-        "chg": 1.27
+        "chg": -0.03
       }
     ]
   },
   "scores_on_the_doors": {
     "top": [
       {
-        "name": "比特币 (BTC)",
-        "chg": 6.51
-      },
-      {
         "name": "中概互联 (KWEB)",
         "chg": 3.58
       },
       {
         "name": "标普 500",
         "chg": 3.26
+      },
+      {
+        "name": "纳斯达克 100",
+        "chg": 2.18
       }
     ],
     "bottom": [
       {
+        "name": "布伦特原油",
+        "chg": -1.79
+      },
+      {
         "name": "现货黄金",
-        "chg": -2.35
+        "chg": -1.65
       },
       {
         "name": "美元指数 (DXY)",
-        "chg": 0.01
-      },
-      {
-        "name": "布伦特原油",
-        "chg": 1.27
+        "chg": -0.03
       }
     ]
   },
@@ -103,9 +103,9 @@
       "unit": "%"
     },
     "dxy": {
-      "val": 106.06,
-      "chg_1d": -0.29,
-      "chg": 0.01,
+      "val": 106.26,
+      "chg_1d": 0.19,
+      "chg": -0.03,
       "unit": ""
     },
     "s2s10": {
@@ -148,29 +148,29 @@
       "val": 7430.93,
       "chg_1d": 0.71,
       "chg": 3.26,
-      "gamma_flip": 7302.4,
+      "gamma_flip": 7314.7,
       "gamma_flip_proxy": 7241.39,
-      "net_gex_100m": 85.99,
-      "call_wall": 7529,
+      "net_gex_100m": 73.12,
+      "call_wall": 7479,
       "put_wall": 7328,
-      "pc_oi_ratio": 0.92,
+      "pc_oi_ratio": 0.85,
       "is_vix_fallback": false,
       "neg_gamma": false
     },
     "gold": {
-      "val": 3646.7,
-      "chg_1d": 0.78,
-      "chg": -2.35
+      "val": 3617.2,
+      "chg_1d": -0.81,
+      "chg": -1.65
     },
     "brent": {
-      "val": 90.8,
-      "chg_1d": 0.17,
-      "chg": 1.27
+      "val": 88.41,
+      "chg_1d": -2.63,
+      "chg": -1.79
     },
     "btc": {
-      "val": 49428.61,
-      "chg_1d": 0.49,
-      "chg": 6.51
+      "val": 48447.9,
+      "chg_1d": -1.72,
+      "chg": 0.97
     },
     "vix": {
       "val": 14.82,
@@ -181,7 +181,7 @@
       "val": 0.79
     },
     "usdcnh": {
-      "val": 6.6841,
+      "val": 6.6869,
       "chg_1d": 0.0,
       "chg": 0.0
     },
@@ -2610,182 +2610,182 @@
     "gex_profile": [
       {
         "strike": 6975,
-        "call_gex": 0.05,
-        "put_gex": -0.11
+        "call_gex": 0.03,
+        "put_gex": -0.06
       },
       {
         "strike": 7000,
-        "call_gex": 0.11,
-        "put_gex": -0.78
+        "call_gex": 0.04,
+        "put_gex": -0.12
       },
       {
         "strike": 7025,
-        "call_gex": 0.61,
-        "put_gex": -2.11
+        "call_gex": 0.1,
+        "put_gex": -0.45
       },
       {
         "strike": 7050,
-        "call_gex": 0.1,
-        "put_gex": -0.14
+        "call_gex": 0.04,
+        "put_gex": -0.07
       },
       {
         "strike": 7075,
-        "call_gex": 0.46,
-        "put_gex": -2.45
+        "call_gex": 0.14,
+        "put_gex": -0.41
       },
       {
         "strike": 7100,
-        "call_gex": 0.12,
-        "put_gex": -0.21
+        "call_gex": 0.07,
+        "put_gex": -0.26
       },
       {
         "strike": 7125,
-        "call_gex": 0.71,
-        "put_gex": -1.64
+        "call_gex": 0.19,
+        "put_gex": -0.45
       },
       {
         "strike": 7150,
-        "call_gex": 0.19,
-        "put_gex": -0.54
+        "call_gex": 0.09,
+        "put_gex": -0.4
       },
       {
         "strike": 7175,
-        "call_gex": 1.53,
-        "put_gex": -2.65
+        "call_gex": 0.53,
+        "put_gex": -0.41
       },
       {
         "strike": 7200,
-        "call_gex": 0.5,
-        "put_gex": -0.87
+        "call_gex": 0.16,
+        "put_gex": -0.34
       },
       {
         "strike": 7225,
-        "call_gex": 1.43,
-        "put_gex": -3.93
+        "call_gex": 0.48,
+        "put_gex": -1.38
       },
       {
         "strike": 7250,
-        "call_gex": 1.43,
-        "put_gex": -2.2
+        "call_gex": 0.91,
+        "put_gex": -1.98
       },
       {
         "strike": 7275,
-        "call_gex": 3.49,
-        "put_gex": -2.67
+        "call_gex": 1.83,
+        "put_gex": -2.01
       },
       {
         "strike": 7300,
-        "call_gex": 2.5,
-        "put_gex": -2.06
+        "call_gex": 1.47,
+        "put_gex": -2.25
       },
       {
         "strike": 7325,
-        "call_gex": 6.14,
-        "put_gex": -6.16
+        "call_gex": 4.23,
+        "put_gex": -6.02
       },
       {
         "strike": 7350,
-        "call_gex": 4.58,
-        "put_gex": -0.85
+        "call_gex": 4.87,
+        "put_gex": -2.38
       },
       {
         "strike": 7375,
-        "call_gex": 12.14,
-        "put_gex": -5.61
+        "call_gex": 10.79,
+        "put_gex": -3.36
       },
       {
         "strike": 7400,
-        "call_gex": 7.81,
-        "put_gex": -0.82
+        "call_gex": 9.03,
+        "put_gex": -1.49
       },
       {
         "strike": 7425,
-        "call_gex": 16.02,
-        "put_gex": -3.84
+        "call_gex": 17.8,
+        "put_gex": -1.76
       },
       {
         "strike": 7450,
-        "call_gex": 7.06,
-        "put_gex": -0.63
+        "call_gex": 11.2,
+        "put_gex": -0.57
       },
       {
         "strike": 7475,
-        "call_gex": 22.2,
-        "put_gex": -5.04
+        "call_gex": 20.53,
+        "put_gex": -2.61
       },
       {
         "strike": 7500,
-        "call_gex": 3.5,
-        "put_gex": -0.33
+        "call_gex": 3.59,
+        "put_gex": -0.24
       },
       {
         "strike": 7525,
-        "call_gex": 26.52,
-        "put_gex": -2.98
+        "call_gex": 8.34,
+        "put_gex": -0.06
       },
       {
         "strike": 7550,
-        "call_gex": 0.97,
-        "put_gex": -0.05
+        "call_gex": 0.88,
+        "put_gex": -0.0
       },
       {
         "strike": 7575,
-        "call_gex": 8.71,
-        "put_gex": -0.76
+        "call_gex": 3.89,
+        "put_gex": -0.0
       },
       {
         "strike": 7600,
-        "call_gex": 0.87,
+        "call_gex": 0.26,
         "put_gex": -0.0
       },
       {
         "strike": 7625,
-        "call_gex": 2.52,
-        "put_gex": -0.7
+        "call_gex": 0.51,
+        "put_gex": -0.02
       },
       {
         "strike": 7650,
-        "call_gex": 0.17,
+        "call_gex": 0.1,
         "put_gex": -0.0
       },
       {
         "strike": 7675,
-        "call_gex": 5.37,
-        "put_gex": -0.05
+        "call_gex": 0.11,
+        "put_gex": -0.0
       },
       {
         "strike": 7700,
-        "call_gex": 0.12,
+        "call_gex": 0.08,
         "put_gex": -0.0
       },
       {
         "strike": 7725,
-        "call_gex": 1.15,
-        "put_gex": -0.05
-      },
-      {
-        "strike": 7750,
         "call_gex": 0.08,
-        "put_gex": -0.03
-      },
-      {
-        "strike": 7775,
-        "call_gex": 1.55,
         "put_gex": -0.01
       },
       {
+        "strike": 7750,
+        "call_gex": 0.04,
+        "put_gex": -0.0
+      },
+      {
+        "strike": 7775,
+        "call_gex": 0.32,
+        "put_gex": -0.0
+      },
+      {
         "strike": 7800,
-        "call_gex": 0.12,
+        "call_gex": 0.06,
         "put_gex": -0.0
       },
       {
         "strike": 7825,
-        "call_gex": 0.62,
-        "put_gex": -0.01
+        "call_gex": 0.08,
+        "put_gex": -0.0
       },
       {
         "strike": 7850,
-        "call_gex": 0.02,
+        "call_gex": 0.01,
         "put_gex": -0.0
       },
       {
@@ -3760,10 +3760,6 @@
     ],
     "dxy": [
       {
-        "date": "2026-07-08",
-        "value": 101.05
-      },
-      {
         "date": "2026-07-09",
         "value": 100.94
       },
@@ -4238,13 +4234,13 @@
       {
         "date": "2026-12-24",
         "value": 106.06
+      },
+      {
+        "date": "2026-12-27",
+        "value": 106.26
       }
     ],
     "gold": [
-      {
-        "date": "2026-07-08",
-        "value": 4082.4
-      },
       {
         "date": "2026-07-09",
         "value": 4140.8
@@ -4720,13 +4716,13 @@
       {
         "date": "2026-12-24",
         "value": 3646.7
+      },
+      {
+        "date": "2026-12-27",
+        "value": 3617.2
       }
     ],
     "brent": [
-      {
-        "date": "2026-07-08",
-        "value": 78.02
-      },
       {
         "date": "2026-07-09",
         "value": 76.3
@@ -5202,17 +5198,13 @@
       {
         "date": "2026-12-24",
         "value": 90.8
+      },
+      {
+        "date": "2026-12-27",
+        "value": 88.41
       }
     ],
     "btc": [
-      {
-        "date": "2026-08-28",
-        "value": 77830.29
-      },
-      {
-        "date": "2026-08-29",
-        "value": 78245.81
-      },
       {
         "date": "2026-08-30",
         "value": 77667.57
@@ -5683,13 +5675,21 @@
       },
       {
         "date": "2026-12-25",
-        "value": 49428.61
+        "value": 49856.13
+      },
+      {
+        "date": "2026-12-26",
+        "value": 49297.64
+      },
+      {
+        "date": "2026-12-28",
+        "value": 48447.9
       }
     ],
     "usdcnh": [
       {
-        "date": "2026-12-25",
-        "value": 6.6841
+        "date": "2026-12-28",
+        "value": 6.6869
       }
     ],
     "kweb": [
