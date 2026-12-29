@@ -28,8 +28,8 @@ def get_fred_series(series_id, limit=180):
         if not obs:
             return None, None, None, []
         latest = float(obs[0]["value"])
-        prev_1d = float(obs[min(1, len(obs)-1)]["value"])
-        prev_5d = float(obs[min(5, len(obs)-1)]["value"])
+        prev_1d = float(obs[min(1, len(obs) - 1)]["value"])
+        prev_5d = float(obs[min(5, len(obs) - 1)]["value"])
         history = [{"date": o["date"], "value": float(o["value"])} for o in reversed(obs)]
         return latest, round(latest - prev_1d, 3), round(latest - prev_5d, 3), history
     except Exception as e:
@@ -88,7 +88,7 @@ def bs_gamma(S, K, T, r, sigma):
     return nd1 / (S * sigma * sqrt_t)
 
 def get_spy_options_microstructure(spx_spot, risk_free_rate=0.045, vix_iv=0.18):
-    """基于 SPY 期权公开未平仓量(OI)的静态假设模型（Call=+Gamma, Put=-Gamma），非做市商真实持仓"""
+    """基于 SPY 期权未平仓量(OI)的静态假设模型（假定 Call 为正、Put 为负），并非做市商真实净持仓"""
     try:
         spy = yf.Ticker("SPY")
         hist = spy.history(period="5d")
@@ -270,7 +270,7 @@ def main():
         old_spx = old_data.get("metrics", {}).get("spx", {})
         old_prof = old_data.get("charts", {}).get("gex_profile", [])
         if old_prof:
-            print("Options fetch failed; preserving previous valid GEX snapshot.")
+            print("Options fetch failed; preserving previous valid SPY OI GEX snapshot.")
             opt = {
                 "gamma_flip": old_spx.get("gamma_flip"),
                 "net_gex_100m": old_spx.get("net_gex_100m"),
@@ -283,7 +283,7 @@ def main():
         else:
             opt = {}
 
-    # 彻底移除 20 日均线替代逻辑：无期权估算值时保持 None
+    # 彻底取消 20 日均线替代：无期权估算值时保持 None
     est_flip = opt.get("gamma_flip")
     in_neg_gamma = (spx < est_flip) if (spx is not None and est_flip is not None) else None
     opex_date, opex_days = get_next_opex()
@@ -335,6 +335,7 @@ def main():
                 "chg_1d": spx_1d,
                 "chg": spx_5d,
                 "gamma_flip": est_flip,
+                "gamma_model": "SPY_OI_ESTIMATE",
                 "net_gex_100m": opt.get("net_gex_100m"),
                 "call_wall": opt.get("call_wall"),
                 "put_wall": opt.get("put_wall"),
