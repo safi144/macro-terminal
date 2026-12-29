@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="宏观终端" />
 
-  <!-- 改用更稳的 Cloudflare CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -155,6 +154,7 @@
     .rl-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; }
     .rl-pill.ok { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
     .rl-pill.hit { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+    .rl-pill.na { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 
     .section-title { font-size: 15px; font-weight: 800; margin: 20px 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .hint { font-size: 12px; font-weight: 500; color: var(--blue); background: #EFF6FF; padding: 3px 10px; border-radius: 99px; }
@@ -180,7 +180,8 @@
       border: 1px solid var(--border); border-left: 4px solid var(--blue);
       border-radius: 8px; font-size: 13.5px; color: #1E293B; line-height: 1.75;
     }
-    .insight-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .insight-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .insight-note { font-size: 12px; color: var(--slate); margin-bottom: 10px; }
     .insight-box ul { margin: 0 0 0 18px; }
     .insight-box li { margin-bottom: 6px; }
 
@@ -252,7 +253,7 @@
       </div>
       <div class="header-actions">
         <button class="action-btn secondary" onclick="generateShareCard()">📸 生成晨报图</button>
-        <button class="action-btn" onclick="copyFlowShowPrompt()">✨ 复制数据包</button>
+        <button class="action-btn" onclick="copyBriefPrompt()">✨ 复制数据包</button>
       </div>
     </header>
 
@@ -260,7 +261,7 @@
       <div class="ai-header">
         <div class="ai-tabs">
           <button class="ai-tab active" id="tab-daily" onclick="switchPeriod('daily')">⚡ 今日行情速递</button>
-          <button class="ai-tab" id="tab-weekly" onclick="switchPeriod('weekly')">🔥 《The Flow Show》周报</button>
+          <button class="ai-tab" id="tab-weekly" onclick="switchPeriod('weekly')">🔥 私人宏观周报 (AI 锐评)</button>
         </div>
         <div class="ai-meta" id="reportMeta">AI 自动撰稿加载中...</div>
       </div>
@@ -303,9 +304,9 @@
   <div id="view-macro" class="view-panel">
     <header>
       <div>
-        <div class="pill">宏观流动性 · 期权微观结构 · 跨境桥梁</div>
+        <div class="pill">宏观流动性 · 期权微观估算 · 跨境桥梁</div>
         <h1>Macro & Options Microstructure</h1>
-        <div class="sub" id="macroUpdatedAt">盯紧信用利差与 Gamma 翻转点，执行客观交易纪律</div>
+        <div class="sub" id="macroUpdatedAt">盯紧信用利差与期权估算区间，执行客观交易纪律</div>
       </div>
     </header>
 
@@ -313,7 +314,7 @@
 
     <div class="macro-top">
       <div class="card accent-red" style="margin-bottom:0;">
-        <div class="card-title">宏观与微观风险温度计 (0–10)</div>
+        <div class="card-title">本终端自建风险温度计 (0–10)</div>
         <div style="display:flex; align-items:baseline; gap:12px;">
           <div class="thermo-val" id="thermoVal">--</div>
           <span class="badge red" id="thermoTag">加载中</span>
@@ -334,7 +335,7 @@
 
     <div class="section-title">
       <span id="metricsTitle">核心雷达指标（当前显示：1 日变动）</span>
-      <span class="hint">👆 点击任意卡片，下方即刻切换走势图或 GEX 柱状图与解读</span>
+      <span class="hint">👆 点击任意卡片，下方即刻切换走势图或 GEX 估算柱状图</span>
     </div>
     <div class="metrics-grid" id="metricsGrid"></div>
 
@@ -381,8 +382,8 @@
   </div>
 
   <footer>
-    <div>核心纪律：盯紧信用利差与微观 Gamma 区间，在流动性筑底前保持克制。</div>
-    <div>数据来源：FRED API / Yahoo Finance 期权链 / Google News RSS（美股尾盘自动更新）</div>
+    <div>核心纪律：盯紧信用利差与期权微观结构，在流动性筑底前保持克制。</div>
+    <div>数据来源：FRED API / Yahoo Finance（SPY 期权 OI 模型估算）/ Google News RSS</div>
   </footer>
 </div>
 
@@ -407,7 +408,6 @@ let currentMacroColor = '#DC2626';
 const dayOfWeek = new Date().getDay();
 let currentPeriod = (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekly' : 'daily';
 
-// 内置安全 Markdown 渲染器（即便外部 marked.js 断网也能完整排版）
 function safeMarkdown(text) {
   if (!text) return '暂无内容';
   try {
@@ -588,7 +588,6 @@ function renderCompareChart() {
 
   document.getElementById('compareSub').innerText = `${getRangeLabel(compareRange)}归一化涨跌幅对比（起点 = 0%）`;
 
-  // 先渲染表格，确保即便图表库断网也能看到数据
   document.getElementById('compareTableWrap').innerHTML = `
     <table class="compare-table">
       <thead>
@@ -633,8 +632,9 @@ function renderCompareChart() {
 function getPlaybookInfo(d) {
   const m = d.metrics;
   const s = m.spx || {};
-  const flip = s.gamma_flip || s.gamma_flip_proxy;
-  const rl1 = Boolean(s.neg_gamma);
+  const flip = s.gamma_flip;
+  const hasFlip = (flip !== null && flip !== undefined);
+  const rl1 = (s.neg_gamma === true);
   const rl2 = (m.vix_ratio && m.vix_ratio.val > 1.0);
   const rl3 = (m.hy_oas && m.hy_oas.val > 4.0);
   const rl4 = (m.us10y && m.us10y.val >= 5.0);
@@ -644,19 +644,19 @@ function getPlaybookInfo(d) {
 
   let cls = 'safe', title = '', desc = '';
   if (!microFragile && !macroTight) {
-    cls = 'safe'; title = '🟢 象限一：正 Gamma + 宏观宽松（顺风慢牛期）';
+    cls = 'safe'; title = '🟢 象限一：正 Gamma(估) + 宏观宽松（顺风慢牛期）';
     desc = '流动性与期权结构形成共振支撑，保持多头底仓，回踩均线或 Put Wall 附近可顺势布局。';
   } else if (!microFragile && macroTight) {
-    cls = 'warn'; title = '🟡 象限二：正 Gamma + 宏观高压（高压磨盘 / 喘息窗口）';
-    desc = '盘面受做市商护盘表面平静，但高利率/信用利差暗流涌动。忌在 Call Wall 追高，可趁低波动买 Put 保护；严盯翻转点。';
+    cls = 'warn'; title = '🟡 象限二：正 Gamma(估) + 宏观高压（高压磨盘 / 喘息窗口）';
+    desc = '盘面表面相对平稳，但高利率/信用利差暗流涌动。忌在 Call Wall 追高，可趁低波动买 Put 保护；严盯翻转点。';
   } else if (microFragile && !macroTight) {
-    cls = 'warn'; title = '🟠 象限三：负 Gamma + 宏观平稳（情绪洗盘 / 高波震荡）';
-    desc = '宏观底色未坏但期权结构失稳，盘中易现急跌急拉。严控杠杆，等待 VIX 倒挂见顶或重回翻转点上方。';
+    cls = 'warn'; title = '🟠 象限三：负 Gamma(估) + 宏观平稳（情绪洗盘 / 高波震荡）';
+    desc = '宏观底色未坏但期权结构失稳，盘中易现急跌急拉。严控杠杆，等待 VIX 倒挂见顶或重回估算翻转点上方。';
   } else {
-    cls = 'danger'; title = '🔴 象限四：负 Gamma + 宏观紧缩（流动性抽干 / 最高警戒）';
-    desc = '股债双杀与做市商助跌共振，流动性脆弱。果断降仓保留现金与对冲，绝不盲目接飞刀。';
+    cls = 'danger'; title = '🔴 象限四：负 Gamma(估) + 宏观紧缩（流动性抽干 / 最高警戒）';
+    desc = '股债双杀与高波动共振，流动性脆弱。果断降仓保留现金与对冲，绝不盲目接飞刀。';
   }
-  return { cls, title, desc, hitCount, flip, rl1, rl2, rl3, rl4 };
+  return { cls, title, desc, hitCount, flip, hasFlip, rl1, rl2, rl3, rl4 };
 }
 
 function renderPlaybook(d) {
@@ -669,15 +669,18 @@ function renderPlaybook(d) {
 
   const sumEl = document.getElementById('redlineSummary');
   sumEl.className = info.hitCount > 0 ? 'badge red' : 'badge green';
-  sumEl.innerText = info.hitCount > 0 ? `🚨 触发 ${info.hitCount} 条变盘红线` : '✅ 4 条红线全部安全';
+  sumEl.innerText = info.hitCount > 0 ? `🚨 触发 ${info.hitCount} 条变盘红线` : '✅ 红线监控正常';
+
+  const rl1Pill = !info.hasFlip
+    ? `<span class="rl-pill na">⚪ SPX 估算翻转点待刷新</span>`
+    : `<span class="rl-pill ${info.rl1 ? 'hit' : 'ok'}">${info.rl1 ? '🔴' : '🟢'} ${info.rl1 ? `SPX 破估算翻转点 (${info.flip})` : `SPX 守住估算翻转点 (${info.flip})`}</span>`;
 
   const items = [
-    { hit: info.rl1, text: info.rl1 ? `SPX 破翻转点 (${info.flip})` : `SPX 守住翻转点 (${fmt(info.flip)})` },
     { hit: info.rl2, text: info.rl2 ? `VIX 倒挂 (${m.vix_ratio.val})` : `VIX 结构正常 (${fmt(m.vix_ratio.val)})` },
     { hit: info.rl3, text: info.rl3 ? `HY OAS 警戒 (${m.hy_oas.val}%)` : `HY OAS < 4.0% (${fmt(m.hy_oas.val, '%')})` },
     { hit: info.rl4, text: info.rl4 ? `10Y 美债破 5% (${m.us10y.val}%)` : `10Y 美债 < 5.0% (${fmt(m.us10y.val, '%')})` }
   ];
-  document.getElementById('redlineRow').innerHTML = items.map(it =>
+  document.getElementById('redlineRow').innerHTML = rl1Pill + items.map(it =>
     `<span class="rl-pill ${it.hit ? 'hit' : 'ok'}">${it.hit ? '🔴' : '🟢'} ${it.text}</span>`
   ).join('');
 }
@@ -687,19 +690,21 @@ function renderOptionsInsight() {
   if (!globalData || !globalData.metrics || !globalData.metrics.spx) { box.style.display = 'none'; return; }
   const s = globalData.metrics.spx;
   const profile = (globalData.charts && globalData.charts.gex_profile) ? globalData.charts.gex_profile : [];
-  const spot = s.val, flip = s.gamma_flip || s.gamma_flip_proxy, gex = s.net_gex_100m, pc = s.pc_oi_ratio;
+  const spot = s.val, flip = s.gamma_flip, gex = s.net_gex_100m, pc = s.pc_oi_ratio;
 
   let regimeHtml = '';
-  if (spot && flip) {
+  if (spot && flip !== null && flip !== undefined) {
     const diffPts = (spot - flip).toFixed(1);
     const diffPct = ((spot - flip) / flip * 100).toFixed(2);
-    if (!s.neg_gamma) {
-      const bufferWarn = Math.abs(diffPct) < 1.0 ? '安全垫较薄（不足 1%），需谨防突发利空打回负 Gamma 区。' : '缓冲垫相对充足，短期盘面抗震性较好。';
-      regimeHtml = `<strong>正 Gamma 减震区</strong>：现价 <strong>${spot}</strong> 位于翻转点 <strong>${flip}</strong> 上方 <strong>+${diffPts} 点（+${diffPct}%）</strong>。做市商逆向对冲压低波动；${bufferWarn}`;
-    } else {
-      regimeHtml = `<strong>负 Gamma 高波区（警戒）</strong>：现价 <strong>${spot}</strong> 跌破翻转点 <strong>${flip}</strong> 下方 <strong>${diffPts} 点（${diffPct}%）</strong>。做市商转为顺势助跌加速器，严防踩踏。`;
+    if (s.neg_gamma === false) {
+      const bufferWarn = Math.abs(diffPct) < 1.0 ? '安全垫较薄（不足 1%），需谨防突发利空打回负 Gamma 估算区。' : '缓冲垫相对充足，短期盘面抗震性较好。';
+      regimeHtml = `<strong>正 Gamma 估算区</strong>：现价 <strong>${spot}</strong> 位于估算翻转点 <strong>${flip}</strong> 上方 <strong>+${diffPts} 点（+${diffPct}%）</strong>。模型显示盘面偏减震；${bufferWarn}`;
+    } else if (s.neg_gamma === true) {
+      regimeHtml = `<strong>负 Gamma 估算区（警戒）</strong>：现价 <strong>${spot}</strong> 跌破估算翻转点 <strong>${flip}</strong> 下方 <strong>${diffPts} 点（${diffPct}%）</strong>。模型提示高波动风险，严防踩踏。`;
     }
-    if (gex !== null && gex !== undefined) regimeHtml += ` 当前净 GEX 为 <strong>${gex > 0 ? '+' : ''}${gex} 亿美元</strong>。`;
+    if (gex !== null && gex !== undefined) regimeHtml += ` 当前模型净 GEX 估算为 <strong>${gex > 0 ? '+' : ''}${gex} 亿美元</strong>。`;
+  } else {
+    regimeHtml = `<strong>估算翻转点暂缺</strong>：当前尚未抓取到有效的 SPY 期权链数据，将在美股尾盘自动刷新（本终端绝不拿均线替代）。`;
   }
 
   let wallHtml = '';
@@ -708,16 +713,20 @@ function renderOptionsInsight() {
     const topPut = [...profile].sort((a, b) => a.put_gex - b.put_gex)[0];
     const gap = Math.abs((s.call_wall || topCall.strike) - (s.put_wall || topPut.strike));
     const pinNote = gap <= 35 ? '上下两堵墙贴得极近，易现<strong>“期权钉住效应”</strong>窄幅磨盘。' : '多空墙之间留有正常震荡空间。';
-    wallHtml = `<strong>核心筹码墙</strong>：上方阻力墙 <strong>${topCall.strike}</strong>（+${topCall.call_gex}亿$），下方支撑墙 <strong>${topPut.strike}</strong>（${topPut.put_gex}亿$）。${pinNote}`;
+    wallHtml = `<strong>核心筹码墙（OI 估算）</strong>：上方阻力墙 <strong>${topCall.strike}</strong>（+${topCall.call_gex}亿$），下方支撑墙 <strong>${topPut.strike}</strong>（${topPut.put_gex}亿$）。${pinNote}`;
   } else if (s.call_wall && s.put_wall) {
-    wallHtml = `<strong>多空墙点位</strong>：下方 Put 支撑墙 <strong>${s.put_wall}</strong>，上方 Call 阻力墙 <strong>${s.call_wall}</strong>。`;
+    wallHtml = `<strong>多空墙点位（OI 估算）</strong>：下方 Put 支撑墙 <strong>${s.put_wall}</strong>，上方 Call 阻力墙 <strong>${s.call_wall}</strong>。`;
   }
 
   let pcNote = pc ? (pc > 1.2 ? `P/C OI 为 <strong>${pc}</strong>（防御情绪浓）。` : (pc < 0.8 ? `P/C OI 为 <strong>${pc}</strong>（多头情绪偏热）。` : `P/C OI 为 <strong>${pc}</strong>（多空均衡）。`)) : '';
   const topRes = s.call_wall || (profile.length ? [...profile].sort((a, b) => b.call_gex - a.call_gex)[0].strike : '--');
-  const disciplineHtml = `<strong>实战盯盘纪律</strong>：${pcNote} 靠近 <strong>${topRes}</strong> 阻力区切忌追高；将 <strong>${flip}</strong> 翻转点视为多空生死线。`;
+  const disciplineHtml = `<strong>实战盯盘纪律</strong>：${pcNote} 靠近 <strong>${topRes}</strong> 阻力区切忌追高；将 <strong>${fmt(flip)}</strong> 估算翻转点作为重要观察参考。`;
 
-  box.innerHTML = `<div class="insight-title">🧭 期权微观结构自动解读</div><ul>${regimeHtml ? `<li>${regimeHtml}</li>` : ''}${wallHtml ? `<li>${wallHtml}</li>` : ''}<li>${disciplineHtml}</li></ul>`;
+  box.innerHTML = `
+    <div class="insight-title">🧭 期权微观结构自动解读（SPY OI 模型估算）</div>
+    <div class="insight-note">注：本模块基于公开 SPY 期权未平仓量（OI）静态假设（假定 Call 为正、Put 为负）估算，并非做市商真实净 Gamma 持仓，仅作结构参考。</div>
+    <ul>${regimeHtml ? `<li>${regimeHtml}</li>` : ''}${wallHtml ? `<li>${wallHtml}</li>` : ''}<li>${disciplineHtml}</li></ul>
+  `;
   box.style.display = 'block';
 }
 
@@ -727,10 +736,9 @@ function renderAllData(d) {
   const getC = (obj) => !obj ? null : (isDaily ? (obj.chg_1d !== undefined ? obj.chg_1d : obj.chg) : obj.chg);
 
   document.getElementById('updatedAt').innerText = `最后自动同步：${d.updated_at}`;
-  document.getElementById('macroUpdatedAt').innerText = `数据同步：${d.updated_at} ｜ 盯紧信用利差与 Gamma 翻转点`;
+  document.getElementById('macroUpdatedAt').innerText = `数据同步：${d.updated_at} ｜ 盯紧信用利差与期权估算区间`;
   renderMacroCalendar(d.opex);
 
-  // 先渲染所有文字、龙虎榜、温度计、四象限和卡片，最后再画图（彻底防雪崩）
   document.getElementById('scoresTitle').innerText = isDaily ? '今日资产龙虎榜 (Daily Scores)' : '本周资产龙虎榜 (Weekly Scores)';
   document.getElementById('topLabel').innerText = isDaily ? '▲ 今日最强 TOP 3' : '▲ 本周最强 TOP 3';
   document.getElementById('bottomLabel').innerText = isDaily ? '▼ 今日最弱 BOTTOM 3' : '▼ 本周最弱 BOTTOM 3';
@@ -751,9 +759,13 @@ function renderAllData(d) {
 
   document.getElementById('metricsTitle').innerText = isDaily ? '核心雷达指标（当前显示：1 日变动｜含跨境桥梁）' : '核心雷达指标（当前显示：5 日周变动｜含跨境桥梁）';
   const m = d.metrics;
-  const flipText = m.spx.gamma_flip ? `真实翻转点：${m.spx.gamma_flip}` : `近似翻转(20D)：${fmt(m.spx.gamma_flip_proxy)}`;
-  const gexText = (m.spx.net_gex_100m !== null && m.spx.net_gex_100m !== undefined) ? ` ｜ 净GEX：${m.spx.net_gex_100m > 0 ? '+' : ''}${m.spx.net_gex_100m}亿$` : '';
+  const flipText = (m.spx.gamma_flip !== null && m.spx.gamma_flip !== undefined)
+    ? `估算翻转点：${m.spx.gamma_flip}`
+    : `估算翻转点：-- (待尾盘刷新)`;
+  const gexText = (m.spx.net_gex_100m !== null && m.spx.net_gex_100m !== undefined) ? ` ｜ 净GEX(估)：${m.spx.net_gex_100m > 0 ? '+' : ''}${m.spx.net_gex_100m}亿$` : '';
   const wallVal = (m.spx.call_wall && m.spx.put_wall) ? `${m.spx.put_wall} / ${m.spx.call_wall}` : '--';
+  const gammaAlert = m.spx.neg_gamma === true ? '负 Gamma 高波(估)' : (m.spx.neg_gamma === false ? '正 Gamma 稳定(估)' : '待尾盘刷新');
+  const gammaCls = m.spx.neg_gamma === true ? 'red' : (m.spx.neg_gamma === false ? 'green' : 'blue');
   const usdcnh = m.usdcnh || {}, kweb = m.kweb || {}, kwebNdx = m.kweb_ndx || {};
 
   const cards = [
@@ -761,8 +773,8 @@ function renderAllData(d) {
     { key: 'tips10y', label: '10Y TIPS 实际收益率', val: fmt(m.tips10y.val, '%'), sub: `${pLabel}变动 ${fmtChg(getC(m.tips10y), ' pct')}`, alert: m.tips10y.val > 2.0 ? '高利率压制' : '中性', cls: m.tips10y.val > 2.0 ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'be10y', label: '10Y 盈亏平衡通胀', val: fmt(m.be10y.val, '%'), sub: `10Y 名义美债 ${fmt(m.us10y.val, '%')} (${pLabel}${fmtChg(getC(m.us10y), '')})`, alert: '通胀预期', cls: 'blue', color: '#1D4ED8' },
     { key: 's2s10', label: '美债收益率曲线 (2s10s)', val: fmt(m.s2s10.val, '%'), sub: `5s30s 利差：${fmt(m.s5s30.val, '%')}`, alert: '曲线形态', cls: 'blue', color: '#1D4ED8' },
-    { key: 'spx', label: 'SPX 真实 Gamma 区间', val: fmt(m.spx.val), sub: `${flipText}${gexText}`, alert: m.spx.neg_gamma ? '负 Gamma 高波' : '正 Gamma 稳定', cls: m.spx.neg_gamma ? 'red' : 'green', color: '#1D4ED8' },
-    { key: 'gex_profile', label: 'SPX 期权多空墙 (Put / Call)', val: wallVal, sub: `点击查看各行权价 GEX 柱状图与解读`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
+    { key: 'spx', label: 'SPX GEX 估算区间 (SPY模型)', val: fmt(m.spx.val), sub: `${flipText}${gexText}`, alert: gammaAlert, cls: gammaCls, color: '#1D4ED8' },
+    { key: 'gex_profile', label: 'SPX 期权多空墙 (OI 估算)', val: wallVal, sub: `点击查看各行权价 GEX 估算柱状图`, alert: `P/C OI: ${fmt(m.spx.pc_oi_ratio)}`, cls: (m.spx.pc_oi_ratio && m.spx.pc_oi_ratio > 1.2) ? 'red' : 'blue', color: '#1D4ED8' },
     { key: 'vix_ratio', label: 'VIX 期限结构 (VIX/VIX3M)', val: fmt(m.vix_ratio.val), sub: `VIX 现货：${fmt(m.vix.val)} (${pLabel}${fmtChg(getC(m.vix))})`, alert: m.vix_ratio.val > 1.0 ? '期限倒挂' : '结构正常', cls: m.vix_ratio.val > 1.0 ? 'red' : 'green', color: '#DC2626' },
     { key: 'ndx', label: '纳斯达克 100 (NDX)', val: fmt(m.ndx.val), sub: `距 200 日均线：${fmtChg(m.ndx.ma200_dev)}`, alert: `${pLabel} ${fmtChg(getC(m.ndx))}`, cls: getC(m.ndx) >= 0 ? 'green' : 'red', color: '#1D4ED8' },
     { key: 'usdcnh', label: '离岸人民币 (USD/CNH)', val: fmt(usdcnh.val), sub: `${pLabel}变动：${fmtChg(getC(usdcnh))}`, alert: '跨境汇率锚', cls: getC(usdcnh) > 0 ? 'red' : 'green', color: '#DC2626' },
@@ -808,16 +820,16 @@ function selectMacroChart(key, title, color, el) {
       const spxNow = globalData.metrics.spx.val;
       const vixTag = globalData.metrics.spx.is_vix_fallback ? ` ｜ ⚠️ 盘后基于实时 VIX (${globalData.metrics.vix.val}%) 估算` : ' ｜ ✅ 真实期权链 IV';
       document.getElementById('chartSub').innerText = profile.length
-        ? `现价 ${spxNow} 上下 ±6% 筹码分布（单位：亿美元｜绿柱=Call 阻力，红柱=Put 支撑）${vixTag}`
-        : '尚未抓取 GEX 分布数据：将在美股尾盘自动抓取出图。';
+        ? `现价 ${spxNow} 上下 ±6% SPY OI 模型估算（单位：亿美元｜绿柱=Call，红柱=Put）${vixTag}`
+        : '尚未抓取 GEX 估算数据：将在美股尾盘自动抓取出图。';
 
       mainChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: profile.map(p => p.strike),
           datasets: [
-            { label: 'Call GEX (上方阻力 / 正 Gamma)', data: profile.map(p => p.call_gex), backgroundColor: 'rgba(22, 163, 74, 0.78)', borderRadius: 3 },
-            { label: 'Put GEX (下方支撑 / 负 Gamma)', data: profile.map(p => p.put_gex), backgroundColor: 'rgba(220, 38, 38, 0.78)', borderRadius: 3 }
+            { label: 'Call GEX 估算 (上方阻力)', data: profile.map(p => p.call_gex), backgroundColor: 'rgba(22, 163, 74, 0.78)', borderRadius: 3 },
+            { label: 'Put GEX 估算 (下方支撑)', data: profile.map(p => p.put_gex), backgroundColor: 'rgba(220, 38, 38, 0.78)', borderRadius: 3 }
           ]
         },
         options: {
@@ -842,11 +854,11 @@ function selectMacroChart(key, title, color, el) {
 
     let showLegend = false;
     if (key === 'spx') {
-      const flipVal = globalData.metrics.spx.gamma_flip || globalData.metrics.spx.gamma_flip_proxy;
-      if (flipVal && series.length) {
-        datasets.push({ label: `真实 Gamma 翻转点 (${flipVal})`, data: series.map(() => flipVal), borderColor: '#DC2626', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, fill: false });
+      const flipVal = globalData.metrics.spx.gamma_flip;
+      if (flipVal !== null && flipVal !== undefined && series.length) {
+        datasets.push({ label: `SPY 模型估算翻转点 (${flipVal})`, data: series.map(() => flipVal), borderColor: '#DC2626', borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, fill: false });
         showLegend = true;
-        document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势 ｜ 红色虚线 = 当前 Gamma 翻转点 (${flipVal})`;
+        document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势 ｜ 红色虚线 = SPY 模型估算翻转点 (${flipVal})`;
       } else { document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`; }
     } else {
       document.getElementById('chartSub').innerText = `${getRangeLabel(macroRange)}走势`;
@@ -917,16 +929,16 @@ async function generateShareCard() {
       <div class="sc-date">数据同步：${d.updated_at} ｜ 距 OpEx：${d.opex.days} 天</div>
     </div>
     <div class="sc-body">
-      <div class="sc-row"><span style="color:#64748B;font-weight:700;">宏观与微观风险温度计</span><span style="font-size:20px;font-weight:800;color:${d.thermometer >= 7 ? '#DC2626' : (d.thermometer >= 4.5 ? '#D97706' : '#16A34A')};">${d.thermometer.toFixed(1)} / 10</span></div>
+      <div class="sc-row"><span style="color:#64748B;font-weight:700;">本终端自建风险温度计</span><span style="font-size:20px;font-weight:800;color:${d.thermometer >= 7 ? '#DC2626' : (d.thermometer >= 4.5 ? '#D97706' : '#16A34A')};">${d.thermometer.toFixed(1)} / 10</span></div>
       <div class="sc-box"><div class="sc-box-title">${info.title}</div><div style="font-size:12.5px;color:#334155;line-height:1.6;">${info.desc}</div></div>
-      <div class="sc-row"><span>SPX 现价 / 翻转点</span><strong>${fmt(s.val)} / ${fmt(info.flip)}</strong></div>
-      <div class="sc-row"><span>SPX 期权多空墙 (Put/Call)</span><strong>${wallText}</strong></div>
+      <div class="sc-row"><span>SPX 现价 / 估算翻转点</span><strong>${fmt(s.val)} / ${fmt(info.flip)}</strong></div>
+      <div class="sc-row"><span>SPX 期权多空墙 (OI估算)</span><strong>${wallText}</strong></div>
       <div class="sc-row"><span>10Y 美债 / HY OAS 利差</span><strong>${fmt(m.us10y.val, '%')} / ${fmt(m.hy_oas.val, '%')}</strong></div>
       <div class="sc-row"><span>离岸人民币 (USD/CNH)</span><strong>${fmt(usdcnh.val)} (${fmtChg(usdcnh.chg_1d)})</strong></div>
       <div class="sc-row"><span>中概互联 (KWEB) / 纳指 (NDX)</span><strong>$${fmt(kweb.val)} (${fmtChg(kweb.chg_1d)}) / ${fmtChg(m.ndx.chg_1d)}</strong></div>
       <div class="sc-row"><span>黄金 / 比特币 (BTC)</span><strong>$${fmt(m.gold.val)} / $${fmt(m.btc.val)}</strong></div>
     </div>
-    <div class="sc-foot"><span>私人宏观与期权终端</span><span>${info.hitCount > 0 ? '🚨 触发 ' + info.hitCount + ' 条红线' : '✅ 4 条红线全部安全'}</span></div>
+    <div class="sc-foot"><span>私人宏观与期权终端</span><span>${info.hitCount > 0 ? '🚨 触发 ' + info.hitCount + ' 条红线' : '✅ 红线监控正常'}</span></div>
   `;
   try {
     const canvas = await html2canvas(cardEl, { scale: 2, backgroundColor: '#FFFFFF' });
@@ -938,16 +950,17 @@ async function generateShareCard() {
   } catch (e) { showToast('生成图片失败，请刷新重试。'); }
 }
 
-function copyFlowShowPrompt() {
+function copyBriefPrompt() {
   if (!globalData) return;
   const d = globalData, m = d.metrics;
-  const flip = m.spx.gamma_flip ? `真实翻转点 ${m.spx.gamma_flip}` : `20D近似 ${m.spx.gamma_flip_proxy}`;
+  const flip = (m.spx.gamma_flip !== null && m.spx.gamma_flip !== undefined) ? `SPY模型估算翻转点 ${m.spx.gamma_flip}` : `估算翻转点暂缺`;
+  const gammaStr = m.spx.neg_gamma === true ? '负Gamma高波区(估)' : (m.spx.neg_gamma === false ? '正Gamma稳定区(估)' : '暂无估算');
   const modeStr = currentPeriod === 'daily' ? '【今日隔夜复盘】' : '【本周深度周报】';
   const usdcnh = m.usdcnh || {}, kweb = m.kweb || {}, kn = m.kweb_ndx || {};
-  const prompt = `请你扮演美银首席策略师 Michael Hartnett，模仿《The Flow Show》的犀利、反共识风格，结合以下最新数据为我做${modeStr}深度点评：
-- 数据时间：${d.updated_at}｜温度计：${d.thermometer}/10｜距 OpEx：${d.opex.days}天 (${d.opex.date})
+  const prompt = `请你作为我的私人宏观投研助手，用犀利、反共识的短句风格，结合以下最新数据为我做${modeStr}深度点评（注意：温度计为本终端自建指标，期权点位为 SPY OI 模型估算，请勿冒充外部机构观点）：
+- 数据时间：${d.updated_at}｜本终端自建温度计：${d.thermometer}/10｜距 OpEx：${d.opex.days}天 (${d.opex.date})
 - 信用与利率：HY OAS ${m.hy_oas.val}% (日 ${m.hy_oas.chg_1d} / 周 ${m.hy_oas.chg})｜10Y 美债 ${m.us10y.val}% (日 ${m.us10y.chg_1d} / 周 ${m.us10y.chg})｜10Y TIPS ${m.tips10y.val}%｜盈亏平衡通胀 ${m.be10y.val}%｜2s10s ${m.s2s10.val}%｜5s30s ${m.s5s30.val}%
-- 期权微观结构：SPX ${m.spx.val} (日 ${m.spx.chg_1d}% / 周 ${m.spx.chg}%)，${flip}，净GEX ${m.spx.net_gex_100m}亿美元，Put Wall ${m.spx.put_wall} / Call Wall ${m.spx.call_wall}，P/C OI ${m.spx.pc_oi_ratio}，处于${m.spx.neg_gamma ? '负Gamma高波区' : '正Gamma稳定区'}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
+- 期权微观结构（SPY OI 模型估算）：SPX ${m.spx.val} (日 ${m.spx.chg_1d}% / 周 ${m.spx.chg}%)，${flip}，净GEX(估) ${m.spx.net_gex_100m}亿美元，Put Wall ${m.spx.put_wall} / Call Wall ${m.spx.call_wall}，P/C OI ${m.spx.pc_oi_ratio}，处于${gammaStr}｜VIX ${m.vix.val}，VIX/VIX3M = ${m.vix_ratio.val}
 - 风险资产与大宗：NDX ${m.ndx.val} (日 ${m.ndx.chg_1d}% / 周 ${m.ndx.chg}%，距200日线 ${m.ndx.ma200_dev}%)｜DXY ${m.dxy.val}｜黄金 $${m.gold.val} (日 ${m.gold.chg_1d}% / 周 ${m.gold.chg}%)｜布伦特原油 $${m.brent.val} (日 ${m.brent.chg_1d}% / 周 ${m.brent.chg}%)｜BTC $${m.btc.val} (日 ${m.btc.chg_1d}% / 周 ${m.btc.chg}%)
 - 跨境与中国资产：离岸人民币 USD/CNH ${usdcnh.val} (日 ${usdcnh.chg_1d}% / 周 ${usdcnh.chg}%)｜中概互联 KWEB $${kweb.val} (日 ${kweb.chg_1d}% / 周 ${kweb.chg}%)｜KWEB/NDX 强弱比 ${kn.val} (周 ${kn.chg}%)`;
   navigator.clipboard.writeText(prompt).then(() => showToast(`已复制${modeStr}完整数据包！`));
