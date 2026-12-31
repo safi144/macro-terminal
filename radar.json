@@ -1,13 +1,21 @@
 {
-  "updated_at": "2026-12-30 23:47 UTC",
+  "updated_at": "2026-12-31 21:21 UTC",
   "groups": [
     {
       "id": "macro",
       "name": "宏观大咖",
       "items": [
         {
+          "title": "Bitcoin May Still Be a 'Falling Knife, Michael Howell Argues",
+          "title_zh": "迈克尔·豪厄尔警告比特币或仍是“下落的飞刀”",
+          "tag": "宏观预警",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQNU1JNFBWNDdCSzh4OU1ZZlBveU9LUjBTTEp0TTg4THh1VXpXcjc4NHBYNE9Lc1h5SDd5WGRHamtfTDFyZW1USUJZSGk2bk5wU0JobUY5RlJUa1p1Q2Z2MGxGQ0VVSnJNWFNwcXFXcTZzU1BnZktUbzRHMnUzd1paSmQxX051djlMT3FSakJadWdTSmhGUmVfbl9LNDBNczRfd3pyZmtOY0pLMXFoNHhQVjVlaERhMDF2aXRaeA?oc=5",
+          "source": "Benzinga",
+          "date": "Thu, 31 Dec 2026"
+        },
+        {
           "title": "12 of 16 Fed hiking cycles led to recession. Three clues to whether 2027 will too",
-          "title_zh": "美联储加息周期历史复盘：16次中有12次引发衰退，2027年走向的三大线索",
+          "title_zh": "历史数据显示16次美联储加息周期中有12次引发衰退，剖析2027年是否会重蹈覆辙",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQU0sxRlo0T3hCLTFfLUE2ZFd3akdKQjJod0hCQklRQzV5NXI1c3RLZlFZc2hLZTFRU1RlMG1TUHQyakt6ZWlRS0hlNURGeGNsdmF5TkVib2pibnBvZlFZblc3eXlqcHltbjBtbE5PRDkzdTFIZVdMaldMeV93Y3ZfUEtsbVJSSTBtNUY4c2hKSmtjeGVxcEM0bF8xd1NVVXgtcGJJLXlXZEtjd1Y1Y1RwRV8xLWlWWVp4ZDc5OEt3?oc=5",
           "source": "investingLive",
@@ -15,19 +23,11 @@
         },
         {
           "title": "U.S. dollar price prediction: Luke Gromen says debt repayment sends USD higher as everything else falls",
-          "title_zh": "卢克·格罗门：债务偿还推高美元汇率，其余资产面临下行压力",
-          "tag": "汇率前瞻",
+          "title_zh": "卢克·格罗门：美国债务偿还压力将推高美元并令其他资产走低",
+          "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOWnB3SXRKUU1sSUdxc3ZMX0gydDRiaDhNNFNya3ZkdWM5U2E5WmUxd2lZTF9XbFBwcy10SUN3bFpCcTZoendIWURzUXBUVTBvVHZDa2pka0xPUlUyYXdzRXZGTmdsQnpZQ3NxdFFjNC0tX3dfZGJ2RDRXRGViU0k0bWx3?oc=5",
           "source": "Traders Union",
           "date": "Tue, 29 Dec 2026"
-        },
-        {
-          "title": "At Fed Conference, CrossBorder's Howell Calls XRP a Potential SWIFT Alternative as China's Digital Yuan Advances",
-          "title_zh": "迈克尔·豪威尔在美联储会议上表示：随着数字人民币推进，XRP有望成为SWIFT的潜在替代者",
-          "tag": "战略动向",
-          "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE94MHhiRTVobnR2YS05T0IwYlBrMGdDRVU3enE3SDNOTFphRVloX2ljQlRpUFhBOHUxWlB0UTVuMzJROHRuZVBuNGx6NmY4QlVTMHlzdE1wSlhJQWdwYmZzTTA3SlFZcE45ZXU3ODZKcExUZHNKUEE?oc=5",
-          "source": "BigGo Finance",
-          "date": "Wed, 30 Dec 2026"
         }
       ]
     },
@@ -36,24 +36,24 @@
       "name": "原装创始人",
       "items": [
         {
-          "title": "Jensen Huang Makes $126M Stock Donation. What His Nvidia Holdings Are Worth Now.",
-          "title_zh": "英伟达CEO黄仁勋捐赠价值1.26亿美元股票",
+          "title": "Elon Musk disputes a New York Times article that's pressuring SpaceX stock",
+          "title_zh": "埃隆·马斯克公开驳斥《纽约时报》涉SpaceX报道",
           "tag": "战略动向",
-          "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPdnl5NDByOTk0dzNqTEtfZjFOWV9DejdFQ0RPSlgycnZNNjBBQWVFU0x6Y0M1RFVGX0NvVVI3MG52OUcwa3hobWFUYUdRcmsxTnhOLVEwU0Y4X2JrajcwZEg0NEp4YVVKVkotQnB6aUtXTWN4Y3lka3hubmdGYklzcnJn?oc=5",
-          "source": "Barron's",
+          "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOMzBNVGFwQW5MZE5DQ0xwUGpTdG9yN0w2T1N1UU9MX1hpSUxuVU93cXYwVEdJcy1hSW0yQXZVVlNoelhKN1lGcG5yLW5CNlYxRm9yM2xLbG4zaElUbTgzaktESHdvVl9RZ2d3cHJ6T0txNGlkWjhnLUNjMTZFSVJxbzNrMVZoaTA0Z3JvOFFzZnQxSVhSeGVoSEwtTER4a1NZNHQtZ0RELUY3S0ZtbDUtdVBKRjBsT2ZsYWtvdExhWmw4UQ?oc=5",
+          "source": "CNBC",
           "date": "Wed, 30 Dec 2026"
         },
         {
-          "title": "Cloudflare says cyberattack help requests rose 3,000% as AI attacks surge",
-          "title_zh": "受AI攻击浪潮激增影响，Cloudflare网络攻击求助请求暴增30倍",
-          "tag": "利多算力",
-          "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPeVNUemlfcnlOUUgzTHNJcGFIVE9jU1hscDliSWtfdHFEdGJnT2xkbVdrWkg0c0N4bHNNdWZ2RzJPM3hGdDdPcHJlMWM1UWhOTW9ackM3a2x0bTFGVzFlMF9rTlFwbUYzVm1FZ3FPbDRqX0p3STY2V2NOY1laWWVDb0pKSzhyMXg1dGdLSTd6V28?oc=5",
-          "source": "AOL.co.uk",
-          "date": "Thu, 24 Dec 2026"
+          "title": "Key takeaways from Jensen Huang's heated congressional hearing - ABC News",
+          "title_zh": "黄仁勋出席国会听证会：核心要点与行业交锋",
+          "tag": "宏观预警",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxORUdZaWpSbUxMaWtLS0VrSFRVZnA3OUJQeTBQekJOaFNwNUllM3Vzb3NpZXlVWFFzLWdEM2hwa1J5VHBWWkNVQmpIN0RJb3VWbnVHUFVuSmR0dnNhcG1CUElZbjNJSzBZTWVlWXZKejdTdlVZSG8zTUV1N0t5Ym52bjJlRUVzWTVqM0dBbGp4RU5fNmtmem1GczY1UTRkMFRXNEhqNHZsSdIBrAFBVV95cUxNX25YaDlkVHM2Q2lfb3pVNjYzYnpvNHBlTUlUMEZWdGFPZ2JGaC1jQkJELVpFZ0pzb2VjcFJZc1ZCdEFGRG1uTzBpRVRyQVpEeGpvc0tYakNnWjIybkJrZnQ3RkxnbHhJcE01TW9xZnBBZDZRS3lIVkxqN0tiRmtaNVFaTGtjTDZ1TXNnTEgwbk4zVzNxY2ZnZlhIZkNBVXVQbmlXSThBWXd3X2ln?oc=5",
+          "source": "ABC News - Breaking News, Latest News and Videos",
+          "date": "Tue, 29 Dec 2026"
         },
         {
           "title": "Airbnb CEO Brian Chesky sells $37.9 million in stock",
-          "title_zh": "Airbnb CEO布莱恩·切斯基减持价值3790万美元公司股票",
+          "title_zh": "Airbnb CEO布莱恩·切斯基近期减持价值3790万美元公司股票",
           "tag": "高管减持",
           "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOTnlYbDBzRE5zRG45UTRDUl9BSXp6SXVGLTRuaGEtb1IyUGZNRWFMUnBRanNVN05XZVR0UWxwZFQ5eUp6Z1J5Zy1IOTB4Vy1XeDJCWld6QnV3eWhtb2tGQTlFdlg5QzhwTTU4RGozSGo0N19YSDRZOHFBbk1uVnRrVmVXaElUVWF3dDNuQlRFbFItby11UEhxUi1VSXhsQ0ZEMjdOZDhFRDdOaGtmZ3RFRTBzLTB1dw?oc=5",
           "source": "Investing.com",
@@ -67,7 +67,7 @@
       "items": [
         {
           "title": "Microsoft's Satya Nadella warns AI era could mirror the Renaissance: Genius amid plagues and bloody wars",
-          "title_zh": "微软CEO纳德拉警告：AI时代或将犹如文艺复兴，在天才涌现的同时伴随剧烈动荡",
+          "title_zh": "微软CEO纳德拉警告：AI时代或如文艺复兴般伴随动荡与阵痛",
           "tag": "宏观预警",
           "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQSDkzOF9QenV2N1lTY1hzS3ZqOEFBLTRVVndMWTViRzIyeldQMVlIVXdvUkJXRVphMVY5T29Ja3A2TXlFbWM1QU5RRDZVTDZrUEdKZDJiU3lXNjZaUHlpRnpaTzBlRzktaFlhYmtEamxYUEltLW1xM2c1Y3NLdW9fbTdId0VrNmlwb0l3UzhSUXRvRGpLWnJmNVpRSnF1VHpJVVhtODlmSEpLcllkelpVLW45TXhzVW1SZ3lheXlGYlA1MXc?oc=5",
           "source": "Fortune",
@@ -75,19 +75,19 @@
         },
         {
           "title": "Starbucks to test new food items in 2027 as turnaround gains steam",
-          "title_zh": "星巴克公布2027年业务转型计划：将测试全新食品以提振销量",
+          "title_zh": "星巴克推进业务转型：计划于2027年测试全新食品品类",
           "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBDenFZTEg5VllacjJmdFJLTlV5NzhFaVo1V0N6VEp4NjdzdHZGZEFEZGM2TjdfTUxQRjU3ZnVfRzZfdU81TS1jYS04OVpIQVpXakZ6ODRUWkVnRlp1R0JKOV9DYUI5Y3FRazRDdHdFaEtZQTBRQUHSAXtBVV95cUxNMk5NT29nNDk4cmJLWkFuNFk5QkhFX05JTkh3UU9EUTNMNnpQSUVoVnRCT2QxemphUjNLYlo5MkFhaWlwakh0MzFGcWdYWW45SHFTdEdNTG0tMFVkTzBnSXhRNnYtYUx3Z3ZmR29DRk84VWk1U1RMYlpNbGM?oc=5",
           "source": "CNBC",
           "date": "Tue, 29 Dec 2026"
         },
         {
-          "title": "Marc Rowan Moves Apollo Beyond ‘Eat-What-You-Kill’ Pay (Correct)",
-          "title_zh": "阿波罗全球管理CEO马克·罗温推动薪酬机制改革，告别传统业绩提成模式",
-          "tag": "战略动向",
-          "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPbDVHa0l0M1l5aHFvcjZkZWZLVl9vOHFTdnV3cFh3a25zeEVyUzEyaUlJRjN1cHVaNGc3MlNKSVRwVEt5eDdhd2RRSTE3OE9BdWRyUlAtczVhUXhzbkFXWW1JRVAtcWdPMk1Nbng0UE9oNGtGT0QxQjNlTnhoOHpxNmJqWHdjQkQ1djhhZHktQ1M4dUxDeW54cURaYk56S2xvSVhTbm16a2w3Zk0?oc=5",
-          "source": "Bloomberg Law News",
-          "date": "Sun, 27 Dec 2026"
+          "title": "Ronald Lauder steps down as president of World Jewish Congress",
+          "title_zh": "罗纳德·劳德正式卸任世界犹太人大会主席引发高层更迭",
+          "tag": "人事变动",
+          "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOQk5kRjhlNHR3bjNHamtRYTlNNHRBZVhtZmVQSnVQSWRmN0poU09RT2Y4akZBWGVEZXFwRVpUa29zZk9MeG40N3cwdVFlVDA0NFdPWkh6SVl2UXJaaWxIelgzaDdrMVVoWFM3V05yUTUwOVhTdktxMWptNkJqR2RVallXX1ZhM1YwY29IWmJSSkw2ZlZqUF9EZFRxcUVOX3h3MjdRYUNtWGRUcVk?oc=5",
+          "source": "Jewish Telegraphic Agency",
+          "date": "Wed, 30 Dec 2026"
         }
       ]
     },
@@ -98,22 +98,22 @@
         {
           "title": "Musk, Altman, Zuckerberg, Amodei to Testify at House AI Hearing",
           "title_zh": "马斯克、奥特曼等科技巨头将出席众议院人工智能听证会",
-          "tag": "AI监管",
+          "tag": "战略动向",
           "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNN01NTVlFQWp2WGdYV1MtZ0FFWGRMV2lRVTMxTjB5b1ctS0hjaFlLbnFoLVFsbVpxdjRDaWZDX3FMS0pUUTJRUGdMdDU2ZERocmY0NUVzVG10cXkxSzl6X3hVbzVHUDM3d0ZnRWQxaDhGN1h5V2hpc25HdzdxZ1pWZ09VM0k1TWtTeTJnWHFXRXZfWk5nOG56VGIzeTBoYVNvcHRwUm1ZbDFsX3VU?oc=5",
-          "source": "Bloomberg",
+          "source": "Bloomberg.com",
           "date": "Tue, 29 Dec 2026"
         },
         {
-          "title": "Jamie Dimon Blames America’s ‘Own Stupid Policies’ for Making Starter Homes Unaffordable",
-          "title_zh": "摩根大通CEO杰米·戴蒙直言美国“愚蠢政策”导致经济与住房问题",
+          "title": "Jamie Dimon blames 'our own stupid policies' for unaffordable housing—two-bedrooms have jumped 44.5%",
+          "title_zh": "摩根大通CEO杰米·戴蒙直言美国错误政策导致住房负担能力恶化",
           "tag": "宏观预警",
-          "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOaEpzRUVrMzJCbmYwNmJoV3IxdklLaU1kZHhWbkRUZmRqUzB6Njgxd3RleHduOVp3TlNUQUdVZEVJWndXNGJrT0VXdnVtZ0tSaTlGY19xZzZIcGljTnl6TEdhVVBKZHJzS0huM05JcTBIVFFjZ2N2WXNNY1VCWWpiOC1qQk8wXzB6ZU50c0NZdmpxSzJOTHI0?oc=5",
-          "source": "Yahoo Finance",
-          "date": "Wed, 30 Dec 2026"
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPV1ozQ2picWUxWWp4Z1FfMHFWckpjcWllYWVXUjJ0T0FhVWJqamdvWmpEcllJZ1dXRVRuS2FNNzZldTJvNmNLczhMRVVINWdyRnRvN2pLTkN4S2lvWEZrTU9taTNzQ18wT2NwV1dDRm9jOHNqMmNmWE1wbXFwSVlUUkU0RFJxdkZwZl9mU19hanBEYndQNmk2eXppRFU?oc=5",
+          "source": "Fortune",
+          "date": "Mon, 28 Dec 2026"
         },
         {
           "title": "Why Eli Lilly faces the risks of its own success",
-          "title_zh": "深度解析：礼来制药正面临自身成功带来的潜在风险",
+          "title_zh": "礼来制药正面临自身巨大商业成功带来的潜在风险",
           "tag": "财报指引",
           "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPbUJUeDVuX0xWSTc0U0lOamNRX1RmRV9KMkE5OXBqZndXbXVuM2NQdlVvT1ZqNzBzVVI5VUlPSFRJdm9BaURYYXZQLVgzSVdfUkhGbGczVndfT2k1NEdNUHZvMnl6YW5STjZnZWtjenpNM1gwaGtwNEhja3dTOFl2RDZoSmF2RjVaOGowU0hBd25QNkF3anVwSi1tR3B2RVphMUxOdUo0eHN5M3RZQXBPRUdac19Zcm5q0gG-AUFVX3lxTE80ZVFhSFFrOWVYMEVaVEJRRF93Uy01bzlQZ1lIMEJOX19RR0w3WUxiVy11aUdrbVVQa2JjTzhIUUNiWXAxOG9hS2s0WW9kbzd4b1o4R3RxYUMwLTFVemVXaFNRQjYzc21oU2RLNzhmX0tHaFRORzdVLXU3dWRuMklDbEVCeXRZNzdZUzB3MHZwSkRwQVN1Q1ZaazJJTWJWUXRwbko4OVA1R3lTV3BERkUyMkhpY21zYy1HUW83UHc?oc=5",
           "source": "Forbes India",
